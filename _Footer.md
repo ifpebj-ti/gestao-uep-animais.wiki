@@ -10,7 +10,7 @@
 #### Navegação Rápida pela Wiki
 
 [📖 Documento de Visão](Documento-de-Visão-do-Projeto) • 
-[📐 Arquitetura e Modelagem](Arquitetura-e-Modelagem-de-Dados) •
+[📐 Arquitetura e Modelagem](Arquitetura-de-Dados-(MER)) •
 [🛡️ Modelagem de Ameaças](Modelagem-de-Ameaças) • 
 [🔒 Guia de Dev Seguro](Guia-de-Boas-Práticas-de-Desenvolvimento-Seguro)
 
