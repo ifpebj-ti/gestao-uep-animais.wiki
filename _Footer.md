@@ -9,7 +9,8 @@
 
 #### Navegação Rápida pela Wiki
 
-[📖 Documento de Visão](Documento-de-Visão-do-Projeto) • 
+[📖 Documento de Visão](Documento-de-Visão-do-Projeto) •
+[📊 Análise de Concorrência](Análise-de-Concorrência) •
 [📐 Arquitetura e Modelagem](Arquitetura-de-Dados-(MER)) •
 [🛡️ Modelagem de Ameaças](Modelagem-de-Ameaças) • 
 [🔒 Guia de Dev Seguro](Guia-de-Boas-Práticas-de-Desenvolvimento-Seguro)
