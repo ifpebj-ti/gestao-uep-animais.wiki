@@ -13,6 +13,9 @@ Esta modelagem reflete o schema atual do banco (migrations 001 a 007), depois da
 
 ## Diagrama (DBML)
 
+<img width="1440" height="806" alt="Untitled (1)" src="https://github.com/user-attachments/assets/3a209082-f7ae-43e4-858c-989e12f8e96a" />
+
+
 ```dbml
 Table users {
   id            int [pk, increment]
