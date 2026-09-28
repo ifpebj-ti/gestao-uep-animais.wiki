@@ -1,0 +1,322 @@
+# Guia de Execução, Configuração, Deploy e Operação
+
+**Projeto:** Gestão da UEP – Agropecuária (Animais) · IFPE Campus Belo Jardim
+
+Este guia descreve como executar, configurar, implantar e operar o sistema com **Docker** e **Docker Compose**.
+
+---
+
+## 1. Visão geral
+
+| Serviço | Tecnologia | Porta no container | Porta no host | Imagem no GHCR |
+|---|---|---|---|---|
+| `frontend` | HTML/CSS/JS servido por Nginx | 80 | `8080` | `ghcr.io/ifpebj-ti/gestao-uep-animais/frontend` |
+| `backend` | Node.js 20 (Express) | 3000 | `3000` | `ghcr.io/ifpebj-ti/gestao-uep-animais/backend` |
+| `data` | Python 3.12 (Flask) | 5000 | `5000` | `ghcr.io/ifpebj-ti/gestao-uep-animais/data` |
+| `db` | PostgreSQL 16 (Alpine) | 5432 | `5432` | imagem oficial `postgres:16-alpine` |
+
+```
+ Navegador
+   │
+   ├─► frontend :8080
+   └─► backend  :3000 ──► db :5432
+        data    :5000
+```
+
+---
+
+## 2. Pré-requisitos
+
+### Ambiente local
+- [Docker](https://www.docker.com/products/docker-desktop) com Compose v2 (`docker compose version`).
+- Git.
+- Windows: WSL2 habilitado e **Docker Desktop aberto** antes de rodar qualquer comando `docker`.
+- Opcional, só para rodar lint e testes fora do Docker: Node.js 20 e Python 3.12.
+
+### Produção (VM em nuvem)
+
+---
+
+## 3. Estrutura do repositório
+
+```
+gestao-uep-animais/
+├── backend/
+│   ├── Dockerfile                  # roda as migrações e depois inicia a API
+│   ├── .env.example                # JWT e contas semente
+│   ├── src/db/migrations/          # 001..007 (.sql)
+│   └── scripts/smoke.js            # smoke test de integração
+├── frontend/
+│   ├── Dockerfile
+│   ├── docker-entrypoint.d/        # gera js/config.js com API_URL e GOOGLE_CLIENT_ID
+│   └── .env.example
+├── data/
+│   └── Dockerfile
+├── docker-compose.yml
+└── .env.example                    # variáveis globais
+```
+
+---
+
+## 4. Variáveis de ambiente
+
+### 4.1 Variáveis necessárias
+
+| Variável | Serviço | Descrição | Padrão |
+|---|---|---|---|
+| `DB_HOST` | backend | Host do PostgreSQL | `db` |
+| `DB_PORT` | backend | Porta do PostgreSQL | `5432` |
+| `DB_NAME` | backend, db | Nome do banco | `gestao_uep` |
+| `DB_USER` | backend, db | Usuário do banco | `postgres` |
+| `DB_PASSWORD` | backend, db | Senha do banco | `changeme` |
+| `BACKEND_PORT` | backend | Porta da API | `3000` |
+| `FRONTEND_PORT` | frontend | Porta publicada no host | `8080` |
+| `API_URL` | frontend | URL da API **vista pelo navegador** | `http://localhost:3000` |
+| `GOOGLE_CLIENT_ID` | frontend, backend | Client ID do login com Google (sem Client Secret). Vazio desabilita o botão; e-mail/senha continua funcionando | vazio |
+| `DATA_SERVICE_PORT` | data | Porta do serviço de dados | `5000` |
+| `JWT_SECRET` | backend | Segredo de assinatura dos tokens JWT | `troque-este-segredo-em-producao` |
+| `JWT_EXPIRES_IN` | backend | Validade do token | `8h` |
+| `SEED_DEMO_USERS` | backend | `false` pula a criação das contas de demonstração | `true` |
+| `SEED_<PERFIL>_EMAIL` / `SEED_<PERFIL>_PASSWORD` | backend | E-mail e senha da conta semente de cada perfil (`ADMIN`, `PROFESSOR`, `TECNICO`, `ESTAGIARIO`, `ALUNO`) | ver seção 8 |
+| `NODE_ENV` | backend | `production` muda o log HTTP para o formato `combined` | não definido |
+
+### 4.2 Como configurar
+
+**Desenvolvimento.** Os valores padrão já funcionam; não é preciso criar nada para subir. Para customizar portas ou banco:
+
+```bash
+cp .env.example .env      # o Compose lê o .env da raiz automaticamente
+```
+
+Configuração exclusiva de cada serviço (`JWT_SECRET`, contas semente, `API_URL`) fica em `backend/.env.example` e `frontend/.env.example`.
+
+> Hoje o `docker-compose.yml` lê esses arquivos diretamente (`env_file`). Como são versionados, **nunca coloque segredos reais neles**.
+
+**Produção.**
+
+---
+
+## 5. Executando o ambiente local
+
+```bash
+git clone https://github.com/ifpebj-ti/gestao-uep-animais.git
+cd gestao-uep-animais
+docker compose up --build
+```
+
+Na primeira subida o backend aplica as migrações e cria as contas de demonstração automaticamente. Quando aparecer `Backend rodando na porta 3000`, os serviços estão disponíveis:
+
+| Serviço | URL |
+|---|---|
+| Frontend | http://localhost:8080 |
+| API | http://localhost:3000/api |
+| Health do backend | http://localhost:3000/health |
+| Health do serviço de dados | http://localhost:5000/health |
+
+Comandos úteis:
+
+```bash
+docker compose up --build -d     # sobe em segundo plano
+docker compose down              # para e remove os containers (mantém o banco)
+docker compose down -v           # ⚠ também apaga o volume do banco (reset completo)
+```
+
+**Verificações locais antes de abrir PR** (as mesmas do pipeline):
+
+```bash
+cd backend  && npm install && npx eslint src && npm test
+cd data     && pip install -r requirements-dev.txt && flake8 scripts/ --max-line-length=100 && pytest test/
+cd frontend && npm install && npm run lint:html && npm run lint:css
+```
+
+---
+
+## 6. Executando em produção com Docker Compose
+
+### 6.1 Compose de produção
+
+### 6.2 Login no GHCR
+
+As imagens do repositório podem ser privadas. Para baixá-las:
+
+```bash
+echo <SEU_PAT> | docker login ghcr.io -u <SEU_USUARIO_GITHUB> --password-stdin
+```
+
+O PAT precisa do escopo `read:packages` ([criar aqui](https://github.com/settings/tokens)). O retorno esperado é `Login Succeeded`.
+
+### 6.3 Tags de imagem publicadas pelo pipeline
+
+O job `docker` do `ci-cd.yml` publica no GHCR (só em `push`; PRs apenas constroem e escaneiam):
+
+| Tag | Quando é gerada | Uso |
+|---|---|---|
+| `main` | todo push na `main` | último código integrado |
+| `sha-<7 caracteres>` | todo push na `main` | versão exata, ideal para **rollback** |
+| `0.1.0`, `0.1` | tag Git `v0.1.0` (release) | versão estável |
+| `latest` | tag Git `vX.Y.Z` | último release |
+
+> A tag Git de release precisa seguir o formato `vX.Y.Z`. `latest` só existe depois da primeira release.
+
+### 6.4 Subir em produção
+
+---
+
+## 7. Deploy em VM (IaaS)
+
+### 7.1 Provisionar a VM e o firewall
+
+### 7.2 Instalar Docker
+
+### 7.3 Domínio e DNS
+
+### 7.4 Preparar diretório e configuração
+
+### 7.5 Proxy reverso com SSL
+
+### 7.6 Subir a aplicação
+
+### 7.7 Plataforma de gerenciamento
+
+### 7.8 Atualizar para uma nova versão
+
+---
+
+## 8. Populando o ambiente
+
+**Migrações (automáticas).** O `CMD` do backend executa `node src/db/migrate.js` antes de iniciar a API. Cada arquivo de `backend/src/db/migrations/` é aplicado uma única vez, dentro de uma transação, e registrado na tabela `schema_migrations`. Rodar de novo é seguro (arquivos já aplicados são ignorados). Para rodar manualmente:
+
+```bash
+docker compose exec backend npm run migrate
+```
+
+**Dados criados pelas migrações**
+
+| Migração | O que insere |
+|---|---|
+| `003_seed_ueps.sql` | As UEPs (Bovinocultura, Suinocultura, Avicultura, Cunicultura) |
+| `004_seed_animais.sql` | Animais de **exemplo** (`BOV-001`...), rotulados como dados de desenvolvimento/teste |
+
+**Contas de demonstração.** Ao final das migrações são criadas cinco contas, uma por perfil, **somente se o e-mail ainda não existir**:
+
+| Perfil | E-mail | Senha padrão |
+|---|---|---|
+| ADMIN (Diretoria) | `admin@ifpe.edu.br` | `admin123` |
+| PROFESSOR | `professor@ifpe.edu.br` | `professor123` |
+| TECNICO | `tecnico@ifpe.edu.br` | `tecnico123` |
+| ESTAGIARIO | `estagiario@ifpe.edu.br` | `estagiario123` |
+| ALUNO | `aluno@ifpe.edu.br` | `aluno123` |
+
+Os valores podem ser trocados por `SEED_<PERFIL>_EMAIL` e `SEED_<PERFIL>_PASSWORD`.
+
+**Em ambiente real:** defina senhas fortes nas variáveis `SEED_*_PASSWORD` **antes da primeira subida**. A senha só é aplicada quando a conta é criada; mudar a variável depois **não** altera contas existentes.
+
+---
+
+## 9. Verificando se o sistema está funcionando
+
+```bash
+docker compose ps                                  # estado de cada serviço
+curl http://localhost:3000/health                  # {"status":"ok","service":"gestao-uep-backend"}
+curl http://localhost:5000/health                  # {"status":"ok","service":"gestao-uep-data"}
+docker compose exec db pg_isready                  # accepting connections
+```
+
+- **Frontend:** abra http://localhost:8080. O log do container mostra `config.js gerado com API_URL=...`, confirmando a URL da API que o navegador vai usar.
+- **Smoke test de ponta a ponta** (autenticação, RBAC, UEPs e censo de animais; cria e remove os próprios dados; sai com código 1 se algo falhar):
+
+```bash
+cd backend
+API_BASE=http://localhost:3000/api npm run smoke
+```
+
+O smoke test faz login com `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` (padrão `admin@ifpe.edu.br` / `admin123`). Se você trocou a senha do admin, exporte as duas variáveis antes de rodar.
+
+---
+
+## 10. Logs
+
+```bash
+docker compose logs -f                    # todos os serviços, em tempo real
+docker compose logs -f backend            # só a API (requisições HTTP e erros SQL)
+docker compose logs --tail 100 backend    # últimas 100 linhas
+docker compose logs --since 10m backend   # últimos 10 minutos
+docker compose logs frontend              # acessos do Nginx + geração do config.js
+```
+
+Falhas de migração aparecem no início do log do `backend` (`Falha ao rodar migrações:`).
+
+---
+
+## 11. Reiniciando serviços
+
+```bash
+docker compose restart backend                    # reinicia sem recriar
+docker compose up -d --force-recreate frontend    # recria (necessário ao mudar API_URL / GOOGLE_CLIENT_ID)
+docker compose up -d --build backend              # rebuilda a imagem e recria
+docker compose stop backend && docker compose start backend
+docker compose down && docker compose up -d       # reinicia a stack inteira (mantém o banco)
+```
+
+> `docker compose down -v` **apaga o volume do banco**.
+
+---
+
+## 12. Backup e rollback básico
+
+### 12.1 Backup do banco
+
+```bash
+mkdir -p backups
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > backups/uep_$(date +%F_%H%M).sql
+```
+
+### 12.2 Rollback da aplicação
+
+### 12.3 Rollback do banco (restaurar backup)
+
+```bash
+docker compose stop backend
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d postgres -c "DROP DATABASE IF EXISTS \"$POSTGRES_DB\";" -c "CREATE DATABASE \"$POSTGRES_DB\";"'
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < backups/uep_2026-10-01_1030.sql
+docker compose start backend
+```
+
+As migrações **só andam para frente** (não há "down"): ao restaurar um backup mais antigo, o backend reaplica as migrações que faltarem ao iniciar.
+
+---
+
+## 13. Observabilidade
+
+---
+
+## 14. Problemas comuns e solução básica
+
+| Sintoma | Causa provável | Solução |
+|---|---|---|
+| `failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine` | Docker Desktop não está rodando (Windows) | Abra o Docker Desktop, aguarde "running", confirme com `docker ps` e repita o comando. Se não abrir: `wsl --update` como administrador |
+| `Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'google-auth-library'` | `package.json` local sem a dependência ou imagem antiga em cache | `git pull`, confirme que `google-auth-library` está em `backend/package.json` e rode `docker compose build --no-cache backend && docker compose up` |
+| Backend cai ao subir, com `ECONNREFUSED` na migração | Postgres ainda iniciando (o compose não espera o banco ficar saudável) | `docker compose restart backend` |
+| `port is already allocated` / `address already in use` | Porta do host ocupada | Ajuste `FRONTEND_PORT`, `BACKEND_PORT` ou `DATA_SERVICE_PORT` no `.env` e suba de novo |
+| Frontend abre, mas login/listas falham (`Failed to fetch`) | `API_URL` errada ou container do frontend não recriado | Corrija `API_URL` (URL que o **navegador** alcança) e rode `docker compose up -d --force-recreate frontend` |
+| Erro de CORS no console do navegador | A origem do frontend não está na lista do backend (hoje só `http://localhost:8080` e `http://127.0.0.1:5500`) | Acesse por `http://localhost:8080` ou veja a seção 15 |
+| Botão "Continuar com Google" indisponível ou erro de origem | `GOOGLE_CLIENT_ID` vazio ou origem não autorizada | Defina o Client ID e autorize a URL do frontend no Google Cloud Console; recrie o frontend |
+| Login com conta semente falha em banco já existente | A conta já existia com outra senha (a semente só cria contas novas) | Redefina a senha pela receita da seção 8 ou faça reset do banco (`down -v`) |
+| Migração falha com erro de SQL | SQL inválido em uma migração nova | A migração é revertida (transação) e o container sai com código 1. Veja `docker compose logs backend`, corrija criando uma nova migração e **nunca edite** uma migração já aplicada |
+| `denied` / `unauthorized` ao fazer `docker pull` do GHCR | Sem login ou PAT sem `read:packages` | Refaça o `docker login ghcr.io` (seção 6.2) |
+| `manifest unknown` ao fazer `pull` | Tag inexistente (ex.: `latest` antes da 1ª release) | Use `main`, uma tag `sha-...` ou uma versão publicada (seção 6.3) |
+| Pipeline falha no Trivy (`CRITICAL`) | Vulnerabilidade crítica na imagem ou dependência | Veja o relatório do job `docker`, atualize a base/dependência e rode de novo |
+
+---
+
+## 15. Pendências conhecidas
+
+1. **CORS fixo no backend.** `backend/src/index.js` permite apenas `http://127.0.0.1:5500` e `http://localhost:8080`. Com um domínio público o navegador vai bloquear as requisições. Sugestão: ler as origens de uma variável de ambiente.
+
+   ```js
+   const origins = (process.env.CORS_ORIGINS || "http://localhost:8080").split(",");
+   app.use(cors({ origin: origins, credentials: true }));
+   ```
+
+2. **Compose sem healthcheck do banco.** Explica o `ECONNREFUSED` ocasional na primeira subida. Solução: `healthcheck` no `db` (`pg_isready`) e `depends_on: condition: service_healthy` no `backend`.
+3. **Animais de exemplo (`004_seed_animais.sql`)** são uma migração comum, então entram em qualquer ambiente, inclusive num real.
