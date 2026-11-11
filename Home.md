@@ -30,6 +30,7 @@ Abaixo estão organizados todos os artefatos técnicos, diagramas de arquitetura
 ### 🛡️ Segurança da Informação e Privacidade
 * [🛡️ Modelagem de Ameaças](Modelagem-de-Ameaças): Decomposição do sistema com análise de riscos arquiteturais via **STRIDE** e avaliação de privacidade sob as diretrizes da **LGPD** via **LINDDUN**.
 * [🔒 Guia de Boas Práticas de Desenvolvimento Seguro](Guia-de-Boas-Práticas-de-Desenvolvimento-Seguro): Padrões de código seguro (OWASP SCP), prevenção contra injeções, proteção de credenciais e checklist pré-PR.
+* [🛡️ Guia de Segurança e Privacidade](Guia-de-Segurança-e-Privacidade): O que o sistema faz hoje para proteger o acesso, os dados e a infraestrutura, quais dados pessoais são tratados e quais riscos ainda estão abertos.
 
 ### ⚙️ DevOps, Testes e Operação
 * [🚀 Guia de Execução, Configuração, Deploy e Operação](Guia-de-Execução,-Configuração,-Deploy-e-Operação): Manual para inicialização local via Docker Compose, variáveis de ambiente e deploy em nuvem com proxy reverso e SSL.
