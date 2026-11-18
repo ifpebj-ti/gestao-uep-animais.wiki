@@ -208,6 +208,8 @@ Capturas feitas com HTTPS ativo (cadeado do navegador), com os perfis **Diretori
 | Manual de Uso do Sistema | 15 | Sprint 15 (Backend e Frontend) |
 | Matriz de Rastreabilidade (este documento) | 16 | Sprint 16 |
 
+## Lista de figuras
+
 ### Fig. 1 – Login do SISGEP
 ![Fig. 1 – Login do SISGEP](https://github.com/user-attachments/assets/3c5e8813-38a6-45ab-9a09-cb3bd35b9054)
 
