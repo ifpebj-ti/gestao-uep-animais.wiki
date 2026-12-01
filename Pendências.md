@@ -63,7 +63,7 @@
 
 ## Top pendências (ordenadas por impacto na nota)
 
-1. **Backlog/Requisitos fora do GitHub Projects** — os links do README e do `_Footer` apontam para `github.com/orgs/ifpebj-ti/projects`, que está vazio (0 abertos/0 fechados, verificado 12/11), e não há página "Requisitos e Backlog" na wiki. Item obrigatório da U1 na prática não cumprido.
+1. **Backlog/Requisitos fora do GitHub Projects** — os links do README e do `_Footer` apontam para `github.com/orgs/ifpebj-ti/projects`, que está vazio (0 abertos/0 fechados, verificado 12/11), e não há página "Requisitos e Backlog" na wiki. Item obrigatório da U1 na prática não cumprido. ✅
 2. **Gate de segurança incompleto**: Trivy só falha em CRITICAL; falta `HIGH` com `ignore-unfixed: true`; **semgrep ausente**, **OWASP ZAP ausente**, CodeQL/dependency-review/SBOM/attestations ausentes; `trivy-action@master` sem versão pinada.
 3. **Sem build multiplataforma** — imagens só `linux/amd64` (manifest v2 / index sem arm64 no GHCR), item explícito do barema.
 4. **Wiki incompleta e congelada**: sem página de Arquitetura de Software (fluxo de dados/módulos), sem Estratégia de Testes, MER desatualizada (001–007 vs migrations 013), Visão/Ameaças/Boas Práticas sem edição desde 02/09, e link da Home para `Arquitetura-e-Modelagem-de-Dados` quebrado.
