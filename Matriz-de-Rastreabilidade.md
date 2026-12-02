@@ -1,122 +1,234 @@
 # Matriz de Rastreabilidade
-
-**Projeto:** Gestão da UEP – Agropecuária (Animais) · **Versão:** 1.5 · **Data:** 18/11/2026 · **Sprint 16**
-
-Esta matriz liga cada User Story do Backlog à cadeia **Story → Issue → PR → Testes → Pipeline → Demo → Release**. As issues vêm do repositório (`US-01` a `US-39`); PRs, testes e releases foram levantados do histórico do código. As colunas **Execução do pipeline** e **Demo** dependem de evidências que só existem no GitHub Actions e no sistema em execução, e estão marcadas com `___`.
-
+ 
+**Projeto:** Gestão da UEP – Agropecuária (Animais) · **Versão:** 1.6 · **Data:** 02/12/2026 · **Sprint 18**
+ 
+Esta matriz liga cada item do Backlog à cadeia **Issue → PR → Testes → Pipeline → Demo → Release**. Os itens são identificados pelo **número da issue** (`#N`); a numeração antiga `US-NN` foi abandonada (para as issues #22 a #60, `US-NN` correspondia a `#N − 21`). PRs, testes e releases foram levantados do histórico do código na `main` de 02/12/2026. As colunas **Execução do pipeline** e **Demo** dependem de evidências que só existem no GitHub Actions e no sistema em execução, e estão marcadas com `___` onde ainda faltam.
+ 
 ---
-
+ 
 ## 1. Como ler
-
+ 
 | Coluna | O que é | Onde está a evidência |
 |---|---|---|
-| **US / Issue** | User Story e a issue correspondente (`#nº`) | Aba Issues e GitHub Projects |
-| **PR** | Pull Request mergeado na `main` que entregou a story | Aba Pull requests |
-| **Testes** | Arquivo de teste (nº de casos) que cobre a story | `backend/test/...` |
+| **Issue** | Número da issue. `🔓` = issue ainda aberta no levantamento de 30/11, embora a entrega esteja comprovada no código | Aba Issues e GitHub Projects |
+| **PR** | Pull Request mergeado na `main` que entregou o item | Aba Pull requests |
+| **Testes** | Arquivo de teste (nº de casos) que cobre o item | `backend/test/...`, `frontend/tests/...` |
 | **Pipeline** | Job do CI/CD que executa os testes | Aba Actions, execução do merge |
 | **Demo** | Print ou vídeo em produção (`https://uepanimais.me`) | Anexos do PDF de entrega |
-
-### Pipeline (`.github/workflows/ci-cd.yml`)
-
-| Job | O que valida |
-|---|---|
-| `lint` | ESLint (backend), flake8 (data), HTMLHint e Stylelint (frontend) |
-| `build` | Sintaxe de todos os módulos do backend e compilação do serviço de dados |
-| `test` | Testes unitários do backend e do serviço de dados (`pytest`, cobertura mínima de 70%) |
-| `migrate` | Migrações contra Postgres (duas vezes, para checar idempotência), **smoke test** da API (`backend/scripts/smoke.js`) e **testes de integração com cobertura mínima de 70%** (c8); publica o artefato `cobertura-backend` |
-| `docker` | Build das imagens, **Trivy** (bloqueia CRITICAL) e publicação no GHCR |
-| `release` | Cria tag, Release e imagens versionadas a cada merge na `main` |
-
-Legenda de status: ✅ entregue e coberto · ⚠️ entregue com ressalva (ver coluna Observação) · ❌ sem implementação encontrada.
-
+ 
+### Pipeline (`.github/workflows/`)
+ 
+| Workflow | Job | O que valida |
+|---|---|---|
+| **CI** (`ci.yml`) | `lint` | ESLint (backend), flake8 (data), HTMLHint e Stylelint (frontend) |
+| | `sast` | **Semgrep** bloqueante (achados ERROR) no backend e no serviço de dados |
+| | `build` | Sintaxe de todos os módulos do backend e compilação do serviço de dados |
+| | `test` | Testes unitários do backend e `pytest` do serviço de dados (cobertura mínima de 70%) |
+| | `test-frontend` | **Playwright** com a API simulada; cobertura mínima de 55% de linhas do `script.js` |
+| | `migrate` | Migrações contra Postgres (duas vezes, para checar idempotência), **smoke test** da API (`backend/scripts/smoke.js`) e **testes de integração com cobertura mínima de 90%** (c8); publica o artefato `cobertura-backend` |
+| | `docker` | Em PR: build multiplataforma (amd64 e arm64), **Trivy** (bloqueia CRITICAL e HIGH com correção) |
+| | `badges-cobertura` | Na `main`: gera os badges de cobertura de linhas e de branches |
+| **Security** (`security.yml`) | `sca` | `npm audit` (backend e frontend) e `pip-audit` (data) |
+| | `dependency-review` | Em PR: bloqueia dependência nova com vulnerabilidade alta |
+| | `secrets` | **Gitleaks** no histórico completo do Git |
+| | `dast` | **OWASP ZAP** baseline no frontend e na API |
+| **PR** (`pr.yml`) | `vinculo-issue` | Exige `Closes #N` no corpo do PR |
+| **CD** (`cd.yml`) | `publicar` | Build e publicação das imagens no GHCR (amd64 e arm64), com Trivy |
+| | `release` | Cria tag, Release e imagens versionadas a cada merge na `main` |
+ 
+Legenda de status: ✅ entregue e coberto · ⚠️ entregue com ressalva (ver coluna Observação) · ⏳ pendente ou em revisão · ❌ sem implementação encontrada.
+ 
+**Resumo dos testes na `main`:** backend com 137 casos unitários e 100 de integração (c8: 90% de linhas, statements e funções, 85% de branches); frontend com 38 casos Playwright (gate de 55%); serviço de dados com `pytest` (gate de 70%).
+ 
 ---
-
-## 2. Matriz por User Story
-
+ 
+## 2. Matriz por issue (histórias de usuário)
+ 
 ### Épico: Autenticação
-
-| US | Issue | PR | Testes | Pipeline | Demo | Status | Observação |
+ 
+| Issue | Requisito | PR | Testes | Pipeline | Demo | Status | Observação |
 |---|---|---|---|---|---|---|---|
-| US-01 Autocadastro por perfil | #22 | #16, #19 | `auth.int` (register), `emailInstitucional` (2), `validacao` (3) | `test`, `migrate` | Fig. 1 | ✅ | |
-| US-02 Login único com token de sessão | #23 | #16, #19, #68, #109 | `jwt` (4), `auth.int` (login e token) | `test`, `migrate` | Fig. 1 | ✅ | Inclui login com Google institucional (#68, #78) |
-| US-03 Diretoria concede, altera e remove acesso | #24 | #75, #78, #79 | `usersPolicy` (8), `roles` (3), `auth.int` (hierarquia) | `test`, `migrate` | Fig. 6, 12 | ✅ | |
-| US-04 Recuperação de senha | #25 | — | — | — | — | ❌ | Issue fechada, mas não há endpoint nem tela de recuperação no código |
-| US-05 Troca de senha pelo usuário logado | #26 | — | `usersPolicy` | `test` | — | ⚠️ | Existe `PATCH /api/users/:id/senha`, restrito a gestores; o usuário não troca a própria senha |
-
+| #22 | Cadastro por perfil | #16, #19, #220 | `auth.int`, `emailInstitucional` (2), `validacao` (4), `contas.int` (4) | `test`, `migrate` | Fig. 1 | ⚠️ | O **autocadastro público foi desligado** (#220, ADR 0009): a entrada é pelo login Google institucional (conta pendente) ou pela Diretoria. A tela de login ainda exibe o link "Cadastre-se" |
+| #23 | Login único com token de sessão | #16, #19, #68, #109, #213, #214, #215, #216 | `jwt` (7), `auth.int` (7), `authGoogle.int` (9), `limiteLogin.int` (5), `loginTempo.int` (2), `senhaPadrao.int` (1), `sessao.int` (3) | `test`, `migrate` | Fig. 1 | ✅ | Login com Google (#68, #78); limite de tentativas por conta e IP; mesma resposta e mesmo tempo para qualquer falha; sessão revogável e logout no servidor |
+| #24 | Gerenciar permissões e acessos de usuários | #75, #78, #79, #218, #221, #232 | `usersPolicy` (9), `roles` (3), `contas.int` (4), `senhaTerceiro.int` (3), `avisos.int` (2) | `test`, `migrate` | Fig. 6, 12 | ✅ | Troca de senha de terceiro exige reautenticação da Diretoria e avisa o titular |
+| #25 | Recuperação de senha | #156, #219, #191 | `recuperacaoSenha.int` (6), `redefinirSenha` (1), `redefinirSenha.int` (2), `email` (5) | `test`, `migrate` | ___ | ⚠️ | Endpoints `/api/auth/esqueci-senha` e `/api/auth/redefinir-senha` e tela "Esqueci minha senha". **Depende de SMTP configurado na VM**: sem ele a API responde 503 |
+| #26 | Troca de senha pelo usuário logado | #217, #226 | `propriaSenha.int` (5), `senha` (3) | `test`, `migrate` | ___ | ✅ | `PATCH /api/users/me/senha`; política de senha forte |
+ 
 ### Épico: UEPs
-
-| US | Issue | PR | Testes | Pipeline | Demo | Status | Observação |
+ 
+| Issue | Requisito | PR | Testes | Pipeline | Demo | Status | Observação |
 |---|---|---|---|---|---|---|---|
-| US-06 Listar UEPs | #27 | #16, #19 | `ueps-animais.int` (6) | `migrate` | Fig. 2 | ✅ | |
-| US-07 Cadastrar UEP | #28 | #16 | `uepsPolicy` (4), `ueps-animais.int` | `test`, `migrate` | ___ | ✅ | Escrita só para a Diretoria (#110) |
-| US-08 Editar UEP | #29 | #16, #110 | `uepsPolicy`, `ueps-animais.int` | `test`, `migrate` | ___ | ✅ | |
-| US-09 Remover UEP | #30 | #16, #110 | `uepsPolicy`, `ueps-animais.int` | `test`, `migrate` | ___ | ✅ | |
-
+| #27 | Listar UEPs | #16, #19, #223 | `ueps-animais.int` (6), `uepsEscopo.int` (3) | `migrate` | Fig. 2 | ✅ | Cada perfil enxerga só as próprias UEPs |
+| #28 | Cadastrar UEP | #16, #223, #231 | `uepsPolicy` (4), `ueps-animais.int` | `test`, `migrate` | ___ | ✅ | Escrita só para a Diretoria (#110); responsável precisa ser Professor e ter vínculo |
+| #29 | Editar UEP | #16, #110, #223 | `uepsPolicy`, `ueps-animais.int` | `test`, `migrate` | ___ | ✅ | |
+| #30 | Remover UEP | #16, #110, #222 | `uepsPolicy`, `uepExclusao.int` (5) | `test`, `migrate` | ___ | ✅ | Exclusão lógica com confirmação e restauração (ADR 0008) |
+ 
 ### Épico: Rebanho
-
-| US | Issue | PR | Testes | Pipeline | Demo | Status | Observação |
+ 
+| Issue | Requisito | PR | Testes | Pipeline | Demo | Status | Observação |
 |---|---|---|---|---|---|---|---|
-| US-10 Listar animais com paginação | #31 | #16, #21 | `ueps-animais.int`, `animaisValidators` (9) | `test`, `migrate` | Fig. 8 | ✅ | |
-| US-11 Cadastrar animal | #32 | #21, #16 | `ueps-animais.int` (cadastro), `animaisValidators`, `animaisGenetica` (6) | `test`, `migrate` | ___ | ✅ | PR #21 vinculado à issue |
-| US-12 Censo por categoria e raça | #33 | #16, #111 | `ueps-animais.int` (censo), `smoke.js` | `migrate` | Fig. 8 | ✅ | |
-| US-13 Detalhamento do animal | #34 | #66, #112 | `ueps-animais.int` (detalhe), `animaisGenetica` | `test`, `migrate` | ___ | ✅ | |
-| US-14 Editar animal | #35 | #66 | `ueps-animais.int` (edição parcial), `animaisValidators` | `test`, `migrate` | ___ | ✅ | |
-| US-15 Remover animal | #36 | #66 | `ueps-animais.int` (remoção no escopo) | `migrate` | ___ | ✅ | |
-| US-16 Filtrar por categoria, raça, status e disponibilidade | #37 | #16, #112, #113 | `ueps-animais.int` (filtros), `animaisDisponibilidade` (7) | `test`, `migrate` | Fig. 8 | ✅ | |
-| US-17 Buscar animal por identificador | #38 | #16 | `ueps-animais.int` (busca) | `migrate` | Fig. 8 | ✅ | |
-
+| #31 | Listar animais com paginação | #16, #21, #225 | `ueps-animais.int`, `animaisValidators` (9) | `test`, `migrate` | Fig. 8 | ✅ | Teto nas listagens (#225) |
+| #32 | Cadastrar animal | #21, #16 | `ueps-animais.int` (cadastro), `animaisValidators`, `animaisGenetica` (6) | `test`, `migrate` | ___ | ✅ | |
+| #33 | Censo por categoria e raça | #16, #111 | `ueps-animais.int` (censo), `smoke.js` | `migrate` | Fig. 8 | ✅ | |
+| #34 | Detalhamento do animal | #66, #112 | `ueps-animais.int` (detalhe), `animaisGenetica` | `test`, `migrate` | ___ | ✅ | |
+| #35 | Editar animal | #66, #227 | `ueps-animais.int` (edição parcial), `animaisValidators`, `animaisEstados` (5), `animaisEstados.int` (2) | `test`, `migrate` | ___ | ✅ | Status reprodutivo com transições definidas; óbito e venda sem volta |
+| #36 | Remover animal | #66 | `ueps-animais.int` (remoção no escopo) | `migrate` | ___ | ✅ | |
+| #37 | Filtrar por categoria, raça, status e disponibilidade | #16, #112, #113 | `ueps-animais.int` (filtros), `animaisDisponibilidade` (7) | `test`, `migrate` | Fig. 8 | ✅ | |
+| #38 | Buscar animal por identificador | #16 | `ueps-animais.int` (busca) | `migrate` | Fig. 8 | ✅ | |
+ 
 ### Épico: Estoque
-
-| US | Issue | PR | Testes | Pipeline | Demo | Status | Observação |
+ 
+| Issue | Requisito | PR | Testes | Pipeline | Demo | Status | Observação |
 |---|---|---|---|---|---|---|---|
-| US-18 Registrar entrada e saída de ração | #39 | #98, #99, #114 | `estoqueValidators` (7), `estoque-compras.int` (5) | `test`, `migrate` | ___ | ✅ | |
-| US-19 Ver nível atual e consumo estimado | #40 | #98, #99, #114 | `estoqueAlertas` (5), `estoque-compras.int` | `test`, `migrate` | ___ | ✅ | |
-| US-20 Alerta de nível crítico | #41 | #115 | `estoqueAlertas` (5), `estoque-compras.int` | `test`, `migrate` | ___ | ⚠️ | Issue fechada em 16/09; o PR que implementa é de 03/11. O alerta do Painel é texto fixo; o indicador real está em Estoque de Insumos |
-
+| #39 | Registrar entrada e saída de ração | #98, #99, #114, #235 | `estoqueValidators` (7), `estoque-compras.int` (5), `insumoExclusao.int` (1) | `test`, `migrate` | ___ | ✅ | Rota de exclusão de insumo criada em #235 |
+| #40 | Ver nível atual e consumo estimado | #98, #99, #114 | `estoqueAlertas` (5), `estoque-compras.int` | `test`, `migrate` | ___ | ✅ | |
+| #41 | Alerta de nível crítico | #115, #128 | `estoqueAlertas` (5), `estoque-compras.int` | `test`, `migrate` | ___ | ✅ | Issue fechada em 16/09, antes do PR #115 (03/11). O alerta do Painel passou a usar dados reais em #128 |
+ 
+### Épico: Notas fiscais
+ 
+| Issue | Requisito | PR | Testes | Pipeline | Demo | Status | Observação |
+|---|---|---|---|---|---|---|---|
+| #42 🔓 | Anexar nota fiscal (PDF ou imagem) | #103, #116, #230, #233 | `documentos` (4), `relatorios-documentos.int` (3), `uploadLimites.int` (3) | `test`, `migrate` | Fig. 3, 11 | ⚠️ | Módulo Notas Fiscais em produção com envio de PDF (até 10 MB), tipo e descrição; PDF repetido é recusado. Imagem e vínculo da nota a uma compra ou entrada de animal não foram comprovados; nenhum critério de aceite está marcado |
+| #43 🔓 | Listar notas fiscais cadastradas | #103, #116 | `relatorios-documentos.int` (3) | `migrate` | Fig. 3, 11 | ✅ | Entrega comprovada; fechar a issue |
+ 
+### Épico: Relatórios
+ 
+| Issue | Requisito | PR | Testes | Pipeline | Demo | Status | Observação |
+|---|---|---|---|---|---|---|---|
+| #44 🔓 | Relatório em PDF do censo geral | #103, #116, #225 | `relatorios` (9), `relatorios-documentos.int` (3), `limiteExportacao.int` (2) | `test`, `migrate` | Fig. 4 | ✅ | Limite de exportações por minuto |
+| #45 🔓 | Relatório em PDF do status reprodutivo | #103, #116, #225 | `relatorios` (9), `relatorios-documentos.int` | `test`, `migrate` | Fig. 4 | ✅ | |
+| #46 🔓 | Exportar dados em Excel | #103, #116, #225 | `relatorios`, `limiteExportacao.int` | `test`, `migrate` | Fig. 4 | ✅ | |
+ 
 ### Épico: Infraestrutura (CI/CD, testes, deploy)
-
-| US | Issue | PR | Testes | Pipeline | Demo | Status | Observação |
+ 
+| Issue | Requisito | PR | Testes | Pipeline | Demo | Status | Observação |
 |---|---|---|---|---|---|---|---|
-| US-26 Pipeline de CI real | #47 | #67, #76 | O próprio pipeline | `lint`, `build`, `test` | Aba Actions | ✅ | |
-| US-27 Build e publicação de imagem Docker com Trivy | #48 | #61, #76, #78 | Trivy (CRITICAL bloqueia) | `docker` | Aba Packages | ✅ | |
-| US-28 Smoke test automatizado no CI | #49 | #67 | `backend/scripts/smoke.js` | `migrate` | Job | ✅ | |
-| US-31 Teste de carga básico | #52 | #106, #108 | `loadtest/k6-smoke.js` (10 VUs por 80 s, 0% de falhas, p95 142 ms) | Execução manual | Saída do k6 | ✅ | |
-
+| #47 | Pipeline de CI real | #67, #76, #188 | O próprio pipeline | `lint`, `build`, `test` | Aba Actions | ✅ | CI e CD separados em #188 |
+| #48 | Build e publicação de imagem Docker com Trivy | #61, #76, #78, #134, #135 | Trivy (CRITICAL e HIGH) | `docker`, `publicar` | Aba Packages | ✅ | Imagens amd64 e arm64 (conferido com `docker buildx imagetools inspect`) |
+| #49 | Smoke test automatizado no CI | #67 | `backend/scripts/smoke.js` | `migrate` | Job | ✅ | |
+| #50 🔓 | Deploy em VM na nuvem, com domínio, proxy reverso e HTTPS | #105, #121 | k6 contra `https://api.uepanimais.me` | `docker` | `https://uepanimais.me` | ✅ | Entrega comprovada; fechar a issue. Endurecimento da produção (#177 a #180) em revisão |
+| #51 🔓 | Observabilidade: métricas, logs e traces | — | — | — | — | ❌ | Não realizada. O ADR 0005 (proposto) define a versão leve: logs em stdout com rotação, healthchecks e monitor externo de uptime |
+| #52 | Teste de carga básico | #106, #108 | `loadtest/k6-smoke.js` (10 VUs por 80 s, 0% de falhas, p95 142 ms) | Execução manual | Saída do k6 | ✅ | |
+| #84 | Alinhar nome e tag semver das imagens no GHCR | #78 | n/a | `docker` | Aba Packages | ✅ | |
+| #87 | `docker-compose` de produção consumindo imagens do GHCR | #89 | n/a | `docker` | n/a | ✅ | |
+ 
 ### Épico: Segurança
-
-| US | Issue | PR | Testes | Pipeline | Demo | Status | Observação |
+ 
+| Issue | Requisito | PR | Testes | Pipeline | Demo | Status | Observação |
 |---|---|---|---|---|---|---|---|
-| US-32 Modelagem de ameaças | #53 | Wiki | n/a | n/a | Aba na Wiki | ✅ | |
-| US-33 Guia de boas práticas de desenvolvimento seguro | #54 | Wiki | n/a | n/a | Aba na Wiki | ✅ | |
-| US-34 Zero vulnerabilidades críticas | #55 | #61, #68, #91, #100, #122 | Trivy, `npm audit` | `docker` | Dependabot | ✅ | Alertas de `minimatch` do Dependabot em análise |
-
+| #53 | Modelagem de ameaças | Wiki | n/a | n/a | Aba na Wiki | ✅ | |
+| #54 | Guia de boas práticas de desenvolvimento seguro | Wiki | n/a | n/a | Aba na Wiki | ✅ | |
+| #55 | Zero vulnerabilidades críticas | #61, #68, #91, #100, #122, #134, #190, #237 | Trivy, `npm audit`, `pip-audit` | `docker`, `sca` | Dependabot | ✅ | libxml2 HIGH corrigido com `nginx:1.29-alpine` (#190); alerta crítico de `cross-spawn` corrigido em #237 |
+| #83 | Visibilidade do professor restrita às suas UEPs | #79, #110, #223 | `uepsEscopo.int` (3) | `migrate` | Fig. 7 | ✅ | |
+| #85 | Limitar cadastro ao domínio `*.ifpe.edu.br` e aprovação por admin | #70, #78, #220 | `emailInstitucional` (2), `authGoogle.int` (9) | `test` | n/a | ✅ | Conta nova nasce pendente de aprovação da Diretoria |
+ 
 ### Épico: Documentação
-
-| US | Issue | PR | Testes | Pipeline | Demo | Status | Observação |
+ 
+| Issue | Requisito | PR | Testes | Pipeline | Demo | Status | Observação |
 |---|---|---|---|---|---|---|---|
-| US-35 README principal completo | #56 | #1, #91, #121 | n/a | n/a | Aba README | ✅ | |
-| US-36 Wiki com documentação consolidada | #57 | Wiki | n/a | n/a | Aba Wiki | ✅ | |
-| US-37 Templates de Issue e Pull Request | #58 | commit `e970955` | n/a | n/a | Templates em .github\ISSUE_TEMPLATE e .github\PULL_REQUEST_TEMPLATE.md | ✅ | |
-| US-38 CHANGELOG e releases | #59 | #126; `CHANGELOG.md` | Job `release` | `release` | Aba Releases | ✅ | Releases automáticas a partir da `v0.4.1` |
-| US-39 Branch principal protegida | #60 | n/a (configuração do GitHub) | n/a | n/a | Settings → Branches | ✅ | |
-
-### Issues sem prefixo US
-
-| Issue | Título | PR | Pipeline | Status |
-|---|---|---|---|---|
-| #83 | Visibilidade do professor restrita às suas UEPs | #79, #110 | `migrate` | ✅ |
-| #84 | Alinhar nome e tag semver das imagens no GHCR | #78 | `docker` | ✅ |
-| #85 | Limitar cadastro ao domínio `*.ifpe.edu.br` e aprovação por admin | #70, #78 | `test` | ✅ |
-| #86 | Tela para gerenciar perfil de usuário e vínculo com UEPs | #75, #79 | `lint` | ⚠️ (o item "Meu perfil" do menu ainda é placeholder) |
-| #87 | `docker-compose` de produção consumindo imagens do GHCR | #89 | `docker` | ✅ |
-| #88 | Guia de execução em ambiente local e produção | #91; Wiki | n/a | ✅ |
-
+| #56 | README principal completo | #1, #91, #121, #160, #188 | n/a | n/a | Aba README | ✅ | Badges de CI, CD e cobertura; diagrama de arquitetura |
+| #57 | Wiki com documentação consolidada | Wiki | n/a | n/a | Aba Wiki | ✅ | Inclui Requisitos e Backlog e esta Matriz |
+| #58 | Templates de Issue e Pull Request | `e970955`, #160, #238 | n/a | n/a | `.github/ISSUE_TEMPLATE` e `PULL_REQUEST_TEMPLATE.md` | ✅ | DoD no template (#160); `config.yml` e `CODEOWNERS` (#238) |
+| #59 | CHANGELOG e releases | #126, #193; `CHANGELOG.md` | Job `release` | `release` | Aba Releases | ✅ | Releases automáticas a partir da `v0.4.1` |
+| #60 | Proteger a branch principal | #238 (CODEOWNERS); configuração do GitHub | n/a | n/a | Settings → Rules | ⚠️ | A `main` está protegida; o ruleset com checks obrigatórios e aprovação está em configuração (#141, #175, #176) |
+| #86 | Tela para gerenciar perfil de usuário e vínculo com UEPs | #75, #79, #191 | `fluxos.spec` | `lint`, `test-frontend` | Fig. 12 | ✅ | Diálogo "Meu perfil" implementado |
+| #88 | Guia de execução em ambiente local e produção | #91; Wiki | n/a | n/a | Aba Wiki | ✅ | |
+ 
 ---
-
-## 3. Entregas do Marco 2 sem issue no Backlog
-
-Estas entregas estão no Cronograma e no código, mas não têm User Story nas issues listadas. Entram aqui com PRs e testes, e a issue será criada depois.
-
+ 
+## 3. Tarefas DevSecOps (#137 a #149 e #189)
+ 
+| Issue | Tarefa | PR | Evidência no código | Pipeline | Status |
+|---|---|---|---|---|---|
+| #137 🔓 | Gate de SCA no CI e correção das falhas do Dependabot | #152, #157 | Job `sca`; `overrides` do `minimatch`/`glob` | `sca` | ✅ |
+| #138 🔓 | DAST com OWASP ZAP baseline | #152, #157, #161 | Job `dast`; relatórios em `docs/seguranca` | `dast` | ✅ |
+| #139 🔓 | Varredura de segredos no histórico e automação no CI | #152, #157 | Job `secrets` (Gitleaks); `.gitleaksignore` | `secrets` | ✅ |
+| #140 | Backlog no GitHub Projects, milestones e critérios de aceitação | — | Issues organizadas por épico e prioridade | n/a | ✅ |
+| #141 🔓 | Branch protection na `main` | #238 (CODEOWNERS) | Ruleset `proteger-main` em configuração | n/a | ⏳ |
+| #142 🔓 | Registrar revisões técnicas cruzadas nos PRs | — | CONTRIBUTING.md exige aprovação de outro integrante | n/a | ⏳ |
+| #143 🔓 | DoD no template de PR | #160 | `.github/PULL_REQUEST_TEMPLATE.md` | n/a | ✅ |
+| #144 🔓 | ADRs em `docs/adr/` | #153 | `docs/adr` com 9 ADRs | n/a | ✅ |
+| #145 🔓 | Diagrama de arquitetura em Mermaid no README | #160 | README | n/a | ✅ |
+| #146 🔓 | Revisão de Clean Code | #154 | Comentários e nomes do backend | `lint` | ✅ |
+| #147 🔓 | Acesso de leitura e contas de teste ao time auditor | #155, #215 | Seed de produção sem contas demo com senha padrão | n/a | ⚠️ |
+| #148 🔓 | Badges automáticos de cobertura no README | #188 | Job `badges-cobertura` | `badges-cobertura` | ✅ |
+| #149 | Resumo e URL na seção About | — | Configuração do repositório | n/a | ✅ |
+| #189 🔓 | Separar badges de CI e CD | #188 | `ci.yml`, `cd.yml` e README | `ci`, `cd` | ✅ |
+ 
+---
+ 
+## 4. Achados da auditoria cruzada (#163 a #187) e correções de segurança
+ 
+O estado das issues é o do levantamento de 30/11; a coluna **Entrega** reflete o código da `main` de 02/12.
+ 
+### Backend
+ 
+| Issue | Correção | PR | Testes | Status |
+|---|---|---|---|---|
+| #163 🔓 | Limitar tentativas de login e de cadastro | #213, #214, #225 | `limiteLogin.int` (5), `loginTempo.int` (2), `limiteExportacao.int` (2), `limiteTentativas` (5) | ✅ |
+| #164 🔓 | Autocadastro deve criar conta pendente | #220 | `contas.int` (4), `authGoogle.int` (9) | ✅ (autocadastro desligado; conta nova pelo Google nasce pendente) |
+| #165 🔓 | Perfis somente leitura não criam atividades | #224 | `atividadesAutoria.int` (2) | ✅ |
+| #166 🔓 | Reduzir validade do token e encerrar a sessão no servidor | #216 | `sessao.int` (3), `jwt` (7) | ⚠️ Sessão revogável e `POST /api/auth/logout`; a validade padrão do token continua 8h |
+| #167 🔓 | Rejeitar HTML em campos de texto livre | #236 | `htmlArmazenado.int` (2), `validacao` (4) | ✅ |
+| #168 🔓 | Testes para o serviço de dados (Flask) | — | `data/test/test_app.py` (1 teste) | ⏳ |
+ 
+### Frontend
+ 
+| Issue | Correção | PR | Testes | Status |
+|---|---|---|---|---|
+| #169 🔓 | Corrigir XSS armazenado: escapar os dados da API | #236 (backend) | `htmlArmazenado.int` | ⚠️ O backend recusa HTML e neutraliza o já gravado; o `script.js` usa `escaparHtml`, mas a revisão de todos os `innerHTML` não foi concluída |
+| #170 🔓 | Preparar para CSP restrita e SRI | — | — | ⏳ CSP em Report-Only no PR de endurecimento do Caddy; sem SRI |
+| #171 🔓 | Tela de cadastro avisa que a conta aguarda aprovação | — | — | ⏳ O autocadastro foi desligado; o link "Cadastre-se" ainda aparece na tela de login |
+| #172 🔓 | Chamar o logout do servidor ao clicar em Sair | — | — | ⏳ O endpoint existe (#216), mas o `logout()` do frontend só limpa o token local |
+| #173 🔓 | Testes automatizados do front-end | #204 | `login.spec` (5), `calendario.spec` (14), `fluxos.spec` (17), `acessibilidade.spec` (2) | ✅ Gate de 55% no job `test-frontend` |
+| #174 🔓 | Remover comentários HTML com nomes de perfis | — | — | ⏳ O `index.html` ainda tem 41 comentários |
+ 
+### DevOps
+ 
+| Issue | Correção | PR | Status |
+|---|---|---|---|
+| #175 🔓 | Status checks obrigatórios para o merge | — | ⏳ Ruleset `proteger-main` em configuração |
+| #176 🔓 | 1 aprovação, sem autoaprovação, CODEOWNERS | #238 | ⚠️ `CODEOWNERS` criado; a exigência de aprovação depende do ruleset |
+| #177 🔓 | Cabeçalhos de segurança no Caddy | PR de endurecimento da produção | ⏳ Em revisão |
+| #178 🔓 | Atualizar o nginx e esconder a versão | #80, #190; PR de endurecimento | ⚠️ Base `nginx:1.29-alpine` na `main`; `server_tokens off` em revisão |
+| #179 🔓 | Parar de publicar as portas 3000 e 5000 | PR de endurecimento | ⏳ Em revisão |
+| #180 🔓 | Limpar logs antigos da VM e limitar o tamanho dos logs | PR de endurecimento | ⏳ Rotação de logs em revisão; limpeza dos logs antigos na VM depende do deploy |
+| #181 🔓 | Trocar as senhas padrão das contas semente | #155, #215 | ✅ Produção não cria contas demo com senha padrão e recusa o login delas |
+| #182 🔓 | Rotacionar o `JWT_SECRET` de produção | — | ⏳ |
+| #183 🔓 | Exigir `Closes #N` em todo PR | #239 | ⚠️ Check `vinculo-issue` criado; falta torná-lo obrigatório no ruleset |
+| #184 🔓 | Registrar Sprints e retrospectivas | — | ⏳ |
+| #185 🔓 | Endurecer a esteira (Actions por SHA, imagens fixas, ZAP ativo, Dockerfiles sem root) | #132, #134, #209 | ⚠️ Trivy fixado por commit, container do backend sem root, Actions agrupadas no Dependabot; Actions ainda por tag |
+| #186 🔓 | Triar e agrupar os PRs do Dependabot | #205 | ✅ `dependabot.yml` agrupado, limite de PRs e major ignorado em npm e pip |
+| #187 🔓 | Padronizar nomes de branch e impedir commits diretos | #238 | ⚠️ `CONTRIBUTING.md` define `tipo/issue-N-descricao`; o bloqueio de push direto depende do ruleset |
+ 
+### Correções do relatório de segurança de 30/11 (CONS-01 a CONS-38, parte do backend)
+ 
+| PR | Correção | Testes |
+|---|---|---|
+| #211 | Login com Google coberto e cobertura mínima do backend em 90% | `authGoogle.int` (9) |
+| #212 | Trilha de auditoria somente inserção (`GET /api/auditoria`), ADR 0007 | `auditoria.int` (5), `auditoria` (4) |
+| #213, #214 | Limite de tentativas de login; mesma resposta e tempo para qualquer falha | `limiteLogin.int`, `loginTempo.int` |
+| #215 | Conta semente com senha padrão não entra em produção | `senhaPadrao.int` |
+| #216 | Sessão revogável (`sessao_versao`), logout no servidor e JWT só em HS256, ADR 0006 | `sessao.int` |
+| #217, #218 | Troca da própria senha; reautenticação ao trocar a de terceiros | `propriaSenha.int`, `senhaTerceiro.int` |
+| #219 | Recuperação de senha por e-mail | `recuperacaoSenha.int` (6) |
+| #220, #221 | Autocadastro desligado; contas sem vínculo e autoexclusão, ADR 0009 | `contas.int` |
+| #222, #223 | Exclusão lógica de UEP; escopo e validação, ADR 0008 | `uepExclusao.int`, `uepsEscopo.int` |
+| #224, #231 | Autoria de atividades; responsável da UEP com vínculo | `atividadesAutoria.int` |
+| #225, #226 | Teto nas listagens e limite de exportações; política de senha e textos | `limiteExportacao.int`, `senha` |
+| #227 | Estados do animal com transições definidas | `animaisEstados` (5), `animaisEstados.int` (2) |
+| #228, #229 | Cabeçalhos da API, CORS e health enxuto; mensagens sem enumeração | `borda.int` (4), `mensagens.int` (2) |
+| #230, #233, #235 | PDF repetido recusado; limites de upload; exclusão de insumo | `uploadLimites.int` (3), `insumoExclusao.int` (1) |
+| #232 | Aviso por e-mail às outras contas da Diretoria em ações de alto impacto | `avisos.int` (2) |
+| #234 | Documentação de segurança do backend e ADRs 0006 a 0009 | n/a |
+| #236, #237 | HTML recusado nos textos; `cross-spawn` atualizado | `htmlArmazenado.int` (2) |
+ 
+---
+ 
+## 5. Entregas do Marco 2 sem issue no Backlog
+ 
+Estas entregas estão no Cronograma e no código, mas não têm issue própria. Entram aqui com PRs e testes.
+ 
 | Entrega (Sprint) | PR | Testes | Pipeline |
 |---|---|---|---|
 | Genética, genealogia e estágio de vida (6) | #112 | `animaisGenetica` (6) | `test` |
@@ -124,124 +236,132 @@ Estas entregas estão no Cronograma e no código, mas não têm User Story nas i
 | Edição de insumo e validações de movimentação (10) | #114 | `estoqueValidators` (7) | `test` |
 | Necessidades de compra (12) | #101, #102 | `comprasAlgoritmo` (8), `estoque-compras.int` | `test`, `migrate` |
 | Relatórios PDF/Excel e documentos com união de PDFs (13) | #103, #116 | `relatorios` (9), `documentos` (4), `relatorios-documentos.int` (3) | `test`, `migrate` |
-| Calendário de atividades (14) | #107, #117, #124, #127 | `atividadesValidators` (5), `atividades.int` (3) | `test`, `migrate` |
-| Testes de integração com cobertura (14) | #117, #118 | 5 arquivos `*.int.test.js`; cobertura de ~97% de linhas no backend | `test`, `migrate` |
+| Calendário de atividades (14) | #107, #117, #124, #127, #129 | `atividadesValidators` (7), `atividades.int` (3), `calendario.spec` (14) | `test`, `migrate`, `test-frontend` |
+| Testes de integração com cobertura (14) | #117, #118, #211 | 28 arquivos `*.int.test.js` (100 casos); cobertura mínima de 90% | `test`, `migrate` |
 | CORS configurável por ambiente (14) | #105 | `smoke.js` | `migrate` |
 | VM em nuvem (IaaS), deploy conteinerizado, proxy reverso e HTTPS (10–11) | #121 | k6 contra `https://api.uepanimais.me` | `docker` |
 | Manual de Uso do Sistema (15) | Wiki | n/a | n/a |
 | Guia de Segurança e Privacidade (15) | Wiki | n/a | n/a |
-| Observabilidade: métricas, logs e traces (13) | — | — | ❌ não realizada |
-
+| Testes do frontend (17) | #204 | 38 casos Playwright | `test-frontend` |
+| Melhorias do frontend (17): navegação, sessão, calendário, confirmações, recuperação de senha e layout mobile | #191, #192, #194 | `fluxos.spec` (17), `calendario.spec` (14) | `lint`, `test-frontend` |
+ 
 ---
-
-## 4. Releases e tags
-
+ 
+## 6. Releases e tags
+ 
 | Tag | Data | Conteúdo | Evidência |
 |---|---|---|---|
 | `v0.1.0` | 23/09/2026 | Estrutura inicial, autenticação, UEPs, censo e CI/CD | Aba Releases, `CHANGELOG.md` |
 | `v0.2.0` | 23/09/2026 | Hierarquia de perfis, múltiplas UEPs, login Google institucional | Aba Releases, `CHANGELOG.md` |
 | `v0.3.0` | 29/09/2026 | Entrega do Marco 1 (documentação e `docker-compose.prod.yml`) | Aba Releases, `CHANGELOG.md` |
 | `v0.4.0` | 18/11/2026 | Sprints 3 a 15: estoque, compras, relatórios, atividades, HTTPS, testes e k6 | Aba Releases, `CHANGELOG.md` |
-| `v0.4.1` | 18/11/2026 | Primeira release automática (job `release`, PR #126) | Aba Releases e aba Packages (imagens `0.4.1`) |
-
-A partir da `v0.4.1`, **cada merge na `main` gera tag, Release e imagens versionadas** (`frontend`, `backend` e `data` com a mesma versão). Mudanças de minor ou major são tagueadas manualmente (`vX.Y.0`).
-
+| `v0.4.1` a `v0.4.63` | 18/11 a 02/12/2026 | Releases patch automáticas, uma por merge na `main` (job `release`, PR #126) | Aba Releases e aba Packages |
+ 
+A partir da `v0.4.1`, **cada merge na `main` gera tag, Release e imagens versionadas** (`frontend`, `backend` e `data` com a mesma versão, em amd64 e arm64). Mudanças de minor ou major são tagueadas manualmente (`vX.Y.0`); o `CHANGELOG.md` registra só as minor e as mudanças ainda não lançadas, com a próxima versão (`v0.5.0`) prevista para o fechamento da unidade.
+ 
 ---
-
-## 5. Lacunas conhecidas
-
-- **Frontend sem testes automatizados:** validado por lint (`lint:html`, `lint:css`) e por demonstração.
-- **US-04 (recuperação de senha):** issue fechada sem implementação no código.
-- **US-05 (troca de senha pelo próprio usuário):** só existe a troca por gestor.
-- **US-20 (alerta de estoque):** issue fechada antes do PR que a implementa.
-- **Backlog incompleto:** os números `US-21` a `US-25`, `US-29` e `US-30` não aparecem na lista de issues fechadas; as entregas da seção 3 precisam de issues.
-- **Painel do frontend com valores fixos:** "1 alerta de estoque", "3 notas fiscais recentes", o alerta "Estoque abaixo do nível crítico" e a linha "NF-e anexada" estão escritos no `index.html`, e não vêm da API; contradizem as telas de Estoque e Notas Fiscais, que aparecem vazias.
-- **Observabilidade (Sprint 13):** não implementada.
-- **Execuções do pipeline e demos:** links e prints ainda não anexados.
-
-## 6. Execuções do pipeline (evidência)
-
+ 
+## 7. Lacunas conhecidas
+ 
+- **Frontend (auditoria):** #170 (CSP e SRI), #171 (aviso no cadastro), #172 (logout no servidor) e #174 (comentários HTML) ainda não têm entrega; #169 está parcial.
+- **Serviço de dados:** só 1 teste (#168).
+- **Tela de login:** mantém o link "Cadastre-se", embora o autocadastro público esteja desligado no backend.
+- **Recuperação de senha (#25):** depende de SMTP configurado na VM.
+- **Governança do repositório:** ruleset da `main` (#141, #175, #176) e check `vinculo-issue` obrigatório (#183) em configuração; #182 (rotação do `JWT_SECRET`) e #184 (registro de Sprints) pendentes.
+- **Produção:** endurecimento (#177 a #180) em revisão; a limpeza dos logs antigos da VM depende do deploy.
+- **Issues já entregues ainda abertas (🔓):** #42 a #46, #50, #137 a #139, #143 a #146, #148 e #189; fechar com referência ao PR.
+- **Observabilidade (#51):** não implementada; escopo reduzido definido no ADR 0005.
+- **Painel do frontend:** o indicador de estoque passou a usar dados reais (#128), mas o KPI "Notas fiscais recentes" (valor 3) continua escrito no `index.html`, e não vem da API.
+- **Execuções do pipeline e demos:** links e prints ainda não anexados nas linhas marcadas com `___`.
+## 8. Execuções do pipeline (evidência)
+ 
 | Merge | Commit | O que comprova | Execução |
 |---|---|---|---|
-| PR #117 (testes de integração e cobertura) | `b85a899` | Gate de cobertura mínima de 70% no backend (`migrate`), testes unitários (`test`) e `docker` com Trivy | [Actions #41762881280](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/41762881280) |
+| PR #117 (testes de integração e cobertura) | `b85a899` | Gate de cobertura (`migrate`), testes unitários (`test`) e `docker` com Trivy | [Actions #41762881280](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/41762881280) |
 | PR #121 (proxy reverso e HTTPS) | `88fb6e3` | Pipeline completo antes do deploy com Caddy e domínio | [Actions #42959724236](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/42959724236) |
 | PR #126 (release automática) | `dea02e8` | Job `release`: tag `v0.4.1`, Release e imagens `0.4.1` | [Actions #44236116976](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/44236116976) |
-
-Na coluna **Pipeline** das seções 2 e 3, os jobs citados (`test`, `migrate`, `docker`, `release`) podem ser verificados nestas execuções.
-
+| PR #157 (SCA, segredos e DAST) | ___ | Jobs `sca`, `secrets` e `dast` do `security.yml` | ___ |
+| PR #188 (CI e CD separados, badges) | ___ | `ci.yml`, `cd.yml` e job `badges-cobertura` | ___ |
+| PR #204 (testes do frontend) | ___ | Job `test-frontend` com Playwright e gate de 55% | ___ |
+| PR #239 (`vinculo-issue`) | ___ | Check `vinculo-issue` em `pr.yml` | ___ |
+ 
+Na coluna **Pipeline** das seções 2 e 5, os jobs citados podem ser verificados nestas execuções. Para preencher os `___`, abra a aba Actions, escolha a execução do merge e copie o link.
+ 
 ---
-
-## 7. Demonstração em produção (`https://uepanimais.me`)
-
+ 
+## 9. Demonstração em produção (`https://uepanimais.me`)
+ 
 Capturas feitas com HTTPS ativo (cadeado do navegador), com os perfis **Diretoria** (`admin`, Fig. 1 a 6) e **Professor** (Fig. 7 a 12).
-
+ 
 | Figura | Tela | Comprova |
 |---|---|---|
-| Fig. 1 | Login do SISGEP (e-mail e senha, "Continuar com o Google" e "Cadastre-se") | US-01, US-02, HTTPS com domínio próprio |
-| Fig. 2 | Seleção de setor (Avicultura, Bovinocultura, Cunicultura, Suinocultura) | US-06 |
+| Fig. 1 | Login do SISGEP (e-mail e senha, "Continuar com o Google" e "Cadastre-se") | #22, #23, HTTPS com domínio próprio |
+| Fig. 2 | Seleção de setor (Avicultura, Bovinocultura, Cunicultura, Suinocultura) | #27 |
 | Fig. 3 | Notas Fiscais: envio de PDF (até 10 MB) com tipo e descrição | Documentos (Sprint 13) |
 | Fig. 4 | Relatórios: filtros por setor e período, Censo geral, Status reprodutivo e Movimentação de estoque | Relatórios (Sprint 13) |
 | Fig. 5 | Unir PDFs: junção de notas fiscais, PDFs enviados e relatórios gerados na hora | União de PDFs (Sprint 13) |
-| Fig. 6 | Controle de Acesso: professores, UEPs vinculadas, status e concessão de novo acesso | US-03 |
-| Fig. 7 | Painel do Professor | Navegação por setor; os indicadores de alerta e notas fiscais são fixos (ver seção 5) |
-| Fig. 8 | Gestão do Rebanho: censo por categoria e raça, busca, filtros de categoria, raça, fase e disponibilidade | US-10, US-12, US-16, US-17 |
-| Fig. 9 | Estoque de Insumos e Ração (sem dados no momento da captura) | Tela de US-18, US-19 e US-20; sem insumos cadastrados, não comprova o alerta |
+| Fig. 6 | Controle de Acesso: professores, UEPs vinculadas, status e concessão de novo acesso | #24 |
+| Fig. 7 | Painel do Professor | Navegação por setor; os indicadores de alerta e notas fiscais são fixos (ver seção 7) |
+| Fig. 8 | Gestão do Rebanho: censo por categoria e raça, busca, filtros de categoria, raça, fase e disponibilidade | #31, #33, #37, #38 |
+| Fig. 9 | Estoque de Insumos e Ração (sem dados no momento da captura) | Tela de #39, #40 e #41; sem insumos cadastrados, não comprova o alerta |
 | Fig. 10 | Calendário de atividades (0 atividades em 2026) | Tela do calendário (Sprint 14); sem atividades cadastradas |
 | Fig. 11 | Notas Fiscais do Professor: envio de PDF para a Diretoria | Documentos (Sprint 13) |
-| Fig. 12 | Minha Equipe: integrantes, perfis, status e inclusão de integrante | US-03 (Professor gerencia a própria equipe) |
-
-**Ainda sem demonstração:** cadastro, detalhe, edição e remoção de animal (US-11, US-13, US-14, US-15), e Estoque, alertas, Compras e Calendário **com dados** (US-18 a US-20 e Sprints 10 a 14). As Fig. 9 e 10 mostram as telas vazias; o ideal é recapturar depois de popular o banco (Sprint 17).
-
+| Fig. 12 | Minha Equipe: integrantes, perfis, status e inclusão de integrante | #24 (Professor gerencia a própria equipe) |
+ 
+**Ainda sem demonstração:** cadastro, detalhe, edição e remoção de animal (#32, #34, #35, #36), e Estoque, alertas, Compras e Calendário **com dados** (#39 a #41 e Sprints 10 a 14). As Fig. 9 e 10 mostram as telas vazias; o ideal é recapturar depois de popular o banco (Sprint 17).
+ 
 ---
-
-## 8. Documentação publicada na Wiki
-
+ 
+## 10. Documentação publicada na Wiki
+ 
 | Documento | Sprint | Story relacionada |
 |---|---|---|
 | Documento de Visão do Projeto | 1 | Descoberta com o cliente |
 | Análise de Concorrência | 1 | Descoberta com o cliente |
 | Arquitetura de Dados (MER) | 2 | Modelagem do banco |
-| Modelagem de Ameaças | 2 e 8 | US-32 (#53) |
-| Guia de Boas Práticas de Desenvolvimento Seguro | 4 e 8 | US-33 (#54) |
+| Modelagem de Ameaças | 2 e 8 | #53 |
+| Guia de Boas Práticas de Desenvolvimento Seguro | 4 e 8 | #54 |
 | Guia de Execução, Configuração, Deploy e Operação | 7 | #88 |
 | Guia de Segurança e Privacidade | 15 | Sprint 15 (DevOps) |
 | Manual de Uso do Sistema | 15 | Sprint 15 (Backend e Frontend) |
-| Matriz de Rastreabilidade (este documento) | 16 | Sprint 16 |
-
+| ADRs (`docs/adr`, 9 decisões) | 17 e 18 | #144 |
+| Requisitos e Backlog | 18 | #140 |
+| Matriz de Rastreabilidade (este documento) | 16 a 18 | Sprint 16 e 18 |
+ 
 ## Lista de figuras
-
+ 
 ### Fig. 1 – Login do SISGEP
 ![Fig. 1 – Login do SISGEP](https://github.com/user-attachments/assets/3c5e8813-38a6-45ab-9a09-cb3bd35b9054)
-
+ 
 ### Fig. 2 – Seleção de setor
 ![Fig. 2 – Seleção de setor](https://github.com/user-attachments/assets/fd31600e-78fe-46f2-8978-517221d1d2ba)
-
+ 
 ### Fig. 3 – Notas Fiscais (Diretoria)
 ![Fig. 3 – Notas Fiscais da Diretoria](https://github.com/user-attachments/assets/bf4b92d6-5106-421f-9e60-e2dabe01cf47)
-
+ 
 ### Fig. 4 – Relatórios
 ![Fig. 4 – Relatórios](https://github.com/user-attachments/assets/1194d747-978c-4da3-9b70-9e30714b5a6d)
-
+ 
 ### Fig. 5 – Unir PDFs
 ![Fig. 5 – Unir PDFs](https://github.com/user-attachments/assets/e55bf8e9-48df-44d4-bb8c-e2df311784dc)
-
+ 
 ### Fig. 6 – Controle de Acesso (Diretoria)
 ![Fig. 6 – Controle de Acesso](https://github.com/user-attachments/assets/befbb3f5-d5f4-4b9c-923b-657555061d3b)
-
+ 
 ### Fig. 7 – Painel do Professor
 ![Fig. 7 – Painel do Professor](https://github.com/user-attachments/assets/7020d9e1-1fba-4d8e-999c-f071246169ea)
-
+ 
 ### Fig. 8 – Gestão do Rebanho
 ![Fig. 8 – Gestão do Rebanho](https://github.com/user-attachments/assets/1adc1565-c82a-49c4-9aed-3e132afa4d18)
-
+ 
 ### Fig. 9 – Estoque de Insumos e Ração
 ![Fig. 9 – Estoque de Insumos e Ração](https://github.com/user-attachments/assets/07706e1a-a12e-4d39-8638-67c86000f60d)
-
+ 
 ### Fig. 10 – Calendário de atividades (agenda)
 ![Fig. 10 – Calendário de atividades](https://github.com/user-attachments/assets/044eabb6-d8cd-4057-86f8-ac7b95a3d5ee)
-
+ 
 ### Fig. 11 – Notas Fiscais (Professor)
 ![Fig. 11 – Notas Fiscais do Professor](https://github.com/user-attachments/assets/b764074f-a1bf-476f-b07d-2b63f8996402)
-
+ 
 ### Fig. 12 – Minha Equipe
 ![Fig. 12 – Minha Equipe](https://github.com/user-attachments/assets/7c5e4d4d-bb31-4411-9a27-20060e4e1dd5)
