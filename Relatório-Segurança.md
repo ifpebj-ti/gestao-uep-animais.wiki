@@ -10,6 +10,8 @@
 
 > **Sanitização:** senhas das contas de teste, segredos JWT, tokens e valores padrão do repositório **não** são reproduzidos aqui. São citados nominalmente quanto ao *tipo de material* (ex.: "senha padrão das contas semente", "segredo de exemplo versionado", "JWT HS256 de 8 h").
 
+<img width="1339" height="649" alt="image" src="https://github.com/user-attachments/assets/76f0792f-ad81-4019-aee7-712e29d7e8e2" />
+
 ## Fontes consumidas nesta consolidação
 
 | Fonte | Arquivo | Estado |
@@ -175,6 +177,7 @@ A contagem correta, apurada linha a linha sobre §3.1, é:
 | Baixa | **13** (CONS-21 a CONS-31, CONS-37, CONS-38) |
 | Info | **4** (CONS-33 a CONS-36) |
 | **Total único** | **38** |
+
 ## 4. DETALHES POR VULNERABILIDADE (unificados)
 
 Cada entrada unifica o que estava espalhado nas fases. **Evidência** = o que foi efetivamente observado em runtime ou no código; **Inferência** = leitura de impacto não demonstrada; **Recomendação** = correção proposta pelas fases. Nenhum achado estático é tratado como confirmado sem validação dinâmica.
