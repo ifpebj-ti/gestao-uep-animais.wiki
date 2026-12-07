@@ -178,6 +178,30 @@ O job `docker` do `ci-cd.yml` publica no GHCR (só em `push`; PRs apenas constro
 
 ### 7.7 Plataforma de gerenciamento
 
+O **Portainer CE** mostra os contêineres da VM com estado, logs e consumo, e reinicia, para e inicia serviços pelo navegador, em `https://painel.uepanimais.me` ([ADR 0018](https://github.com/ifpebj-ti/gestao-uep-animais/blob/main/docs/adr/0018-portainer-para-gerenciar-os-conteineres.md)). Ele não publica porta na VM: o acesso passa pela Cloudflare e pelo Caddy, como o resto do site, e as portas abertas continuam só 80 e 443.
+
+**Ligar** (na VM, pasta `~/gestao-uep-animais`):
+
+1. Na Cloudflare, em **DNS → Records**, crie o registro **A** `painel` com o IP da VM e o proxy ligado (nuvem laranja).
+2. Crie a senha do administrador. O arquivo fica só na VM (está no `.gitignore`); guarde a senha no gerenciador de senhas da equipe:
+   ```bash
+   openssl rand -base64 24 | tr -d '\n' > portainer-admin.txt && chmod 600 portainer-admin.txt
+   cat portainer-admin.txt; echo
+   ```
+3. No `.env`, acrescente `:docker-compose.gerenciamento.yml` ao fim do `COMPOSE_FILE` e suba:
+   ```bash
+   docker compose up -d && docker compose up -d --force-recreate caddy
+   ```
+4. Entre em `https://painel.uepanimais.me` com o usuário `admin` e a senha do arquivo. Em **Settings**, desmarque o envio de estatísticas anônimas.
+
+**Usar:** em **Home → local → Containers** aparecem todos os serviços (`backend`, `frontend`, `data`, `db`, `caddy`, `alloy`...). Em cada um: **Logs**, **Stats** (CPU e memória) e os botões **Restart**, **Stop** e **Start**.
+
+**Cuidados:** quem entra no Portainer controla o Docker da VM. Não compartilhe a senha fora da equipe. O contêiner tem limite de 128 MB de memória.
+
+**Desligar:** tire o arquivo do `COMPOSE_FILE` e rode `docker compose up -d --remove-orphans`.
+
+> **Evidência:** _inserir a captura da lista de contêineres no Portainer._
+
 ### 7.8 Atualizar para uma nova versão
 
 ---
@@ -287,6 +311,8 @@ As migrações **só andam para frente** (não há "down"): ao restaurar um back
 ---
 
 ## 13. Observabilidade
+
+Métricas da VM e dos contêineres, logs de todos os serviços e traces da API, no Grafana Cloud, coletados na VM pelo Grafana Alloy ([ADR 0017](https://github.com/ifpebj-ti/gestao-uep-animais/blob/main/docs/adr/0017-observabilidade-com-grafana-cloud.md)). Como ligar, como consultar e o painel pronto para importar (`grafana/painel-sisgep.json`) estão no README, seção **Observabilidade**.
 
 ---
 
