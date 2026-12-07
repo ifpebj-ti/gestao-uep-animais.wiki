@@ -172,7 +172,7 @@ Entregas de **01/10/2026 em diante** (Sprints 10 a 18, Marco 2, com entrega fina
 | #257 | Testes de integração com gate de cobertura | #117, #118, #211 | 28 arquivos `*.int.test.js` (100 casos) | `migrate` | — | ✅ | Gate de 90% de linhas, instruções e funções e 85% de ramos; login com Google coberto. Issue criada em retrospecto em 02/12 |
 | #259 | SAST com Semgrep bloqueante no CI | #133 | Job `sast` | `sast` | — | ✅ | Semgrep em versão fixa; bloqueia o merge em achados ERROR. Issue criada em retrospecto em 02/12 |
 | #260 | Cache do buildx e origem da base do Trivy | #162 | Job `docker` | `docker` | — | ✅ | `cache-to` só no push e base do Trivy vinda do GHCR, autenticada. Issue criada em retrospecto em 02/12 |
-| #245 🔓 | Maintainability e Reliability acima de Good no GitHub Code Quality | — | n/a | `CodeQL - Code Quality` | — | ⏳ | O workflow já roda e está verde; falta registrar as duas notas com captura de tela |
+| #245 | Maintainability e Reliability acima de Good no GitHub Code Quality | #316 | n/a | `CodeQL - Code Quality` | Fig. 13 | ✅ | As duas notas em **Excellent**, com 0 achados, em 07/12/2026, depois de corrigir os dois últimos apontamentos do CodeQL (condicional inútil em `script.js` e função sem uso em `fluxos.spec.js`, #315) |
 | #246 🔓 | Cobertura mínima de 70% nos componentes e fluxos críticos | #204, #211 | backend 90%, dados 70%, frontend 55% | `test`, `migrate`, `test-frontend` | — | ⏳ | Backend e serviço de dados cumprem; falta elevar o gate do frontend de 55% para 70% |
 | #248 🔓 | Plataforma de gerenciamento de contêineres | — | n/a | n/a | — | ⏳ | Não iniciada; VM de 1 GB exige opção leve |
 | #249 🔓 | Preparar o ambiente de produção para a demonstração | — | k6 e smoke contra produção | `docker` | — | ⏳ | Popular o banco, fazer backup, rotacionar o `JWT_SECRET` (#182) e publicar a release `v0.5.0` |
@@ -380,7 +380,7 @@ As 13 páginas da Wiki do repositório, na ordem em que foram produzidas.
 - **Painel do frontend:** o indicador de estoque passou a usar dados reais (#128), mas o KPI "Notas fiscais recentes" (valor 3) continua escrito no `index.html`, e não vem da API.
 - **Execuções do pipeline:** faltam só os links dos PRs #157 e #188.
 - **Demos:** faltam as capturas de recuperação de senha, troca de senha e "Meu perfil".
-- **Marco 2:** as issues #244 a #249 foram abertas em 02/12 e seguem pendentes: evidências da rastreabilidade, GitHub Code Quality, cobertura de 70% nos fluxos críticos, zero bugs críticos, plataforma de contêineres e preparação da demonstração.
+- **Marco 2:** das issues #244 a #249, abertas em 02/12, a #245 (GitHub Code Quality) foi concluída em 07/12. Seguem pendentes: evidências da rastreabilidade, cobertura de 70% nos fluxos críticos, zero bugs críticos, plataforma de contêineres e preparação da demonstração.
 ## 11. Lista de figuras
  
 ### Fig. 1 – Login do SISGEP
@@ -418,3 +418,6 @@ As 13 páginas da Wiki do repositório, na ordem em que foram produzidas.
  
 ### Fig. 12 – Minha Equipe
 ![Fig. 12 – Minha Equipe](https://github.com/user-attachments/assets/7c5e4d4d-bb31-4411-9a27-20060e4e1dd5)
+
+### Fig. 13 – GitHub Code Quality (07/12/2026)
+![Fig. 13 – Maintainability e Reliability em Excellent, com 0 achados, no GitHub Code Quality em 07/12/2026](https://github.com/user-attachments/assets/aeab46eb-2f2f-4ea4-9360-7d6afcfec64b)
