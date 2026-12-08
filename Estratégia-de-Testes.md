@@ -18,7 +18,7 @@ Esta página descreve como o SISGEP é testado: o que cada camada cobre, quais f
 | Unitário | Serviço de dados (Python) | `pytest` + `pytest-cov` | 1 teste | Rotina de processamento tabular |
 | Interface (E2E) | Frontend | Playwright + Chromium | 38 testes em 4 arquivos | Login, sessão, calendário, animais, insumos, equipe, recuperação de senha, layout no celular |
 | Acessibilidade | Frontend | axe-core (dentro do Playwright) | incluído nos 38 | Regras WCAG 2.1 A/AA nas telas principais |
-| Carga (fumaça) | API em produção | k6 | 1 roteiro | Latência p95 abaixo de 800 ms e menos de 1% de falhas com até 10 usuários |
+| Carga | API em produção | k6 | fumaça + 3 cenários (100, 1.000 e 10.000 requisições) | Latência p95 abaixo de 800 ms e menos de 1% de falhas |
 
 ## 3. Metas de cobertura
 
@@ -66,6 +66,21 @@ Os testes de celular usam o mesmo código com a janela em 375 px e conferem, por
 ### 4.5 Carga
 
 `loadtest/k6-smoke.js` faz login uma vez e sobe a carga de 5 para 10 usuários virtuais por cerca de 80 segundos, com limites de 1% de falhas e p95 abaixo de 800 ms. É um teste de fumaça manual contra o ambiente publicado, **não roda na esteira**, porque a VM tem 1 vCPU e o login com bcrypt consome CPU.
+
+`loadtest/k6-carga.js` mede carga baixa, média e alta: 100 requisições com 5 usuários, 1.000 com 20 e 10.000 com 100, só leituras, alternando entre perfil, setores, animais, censo, insumos e alertas. O roteiro, os resultados e a análise completa estão em [`loadtest/README.md`](https://github.com/ifpebj-ti/gestao-uep-animais/blob/main/loadtest/README.md).
+
+Resultado de 07/12/2026, com o limite padrão de 600 requisições por IP por minuto:
+
+| Cenário | Vazão | Falhas | p95 |
+|---|---|---|---|
+| Baixa | 8,8 req/s | 0% | 1.231 ms |
+| Média | 38,4 req/s | 47% (429, limite por IP) | 1.095 ms |
+| Alta | 47,9 req/s | 76% (429, limite por IP) | 7.405 ms |
+
+- **Nenhum erro 5xx:** a API fica lenta, mas não cai.
+- **O primeiro a barrar a carga é o limite por IP** (429), de propósito.
+- **O gargalo é a CPU da VM:** a E2.1.Micro só garante 1/8 de OCPU, e sob carga a Oracle retém a CPU (*steal* de 25% no painel do Grafana). A vazão para em ~48 requisições por segundo, todas as rotas têm o mesmo tempo, e no cenário alto até o agente de monitoramento parou de coletar.
+- **Principal sugestão:** trocar a VM por uma Ampere A1 do plano gratuito (até 4 OCPUs e 24 GB). As demais sugestões estão no `loadtest/README.md`.
 
 ## 5. Fluxo na esteira
 
