@@ -192,7 +192,7 @@ O **Portainer CE** mostra os contêineres da VM com estado, logs e consumo, e re
    ```bash
    docker compose up -d && docker compose up -d --force-recreate caddy
    ```
-4. Entre em `https://painel.uepanimais.me` com o usuário `admin` e a senha do arquivo. Em **Settings**, desmarque o envio de estatísticas anônimas.
+4. Entre em `https://painel.uepanimais.me` com o usuário `admin` e a senha do arquivo.
 
 **Usar:** em **Home → local → Containers** aparecem todos os serviços (`backend`, `frontend`, `data`, `db`, `caddy`, `alloy`...). Em cada um: **Logs**, **Stats** (CPU e memória) e os botões **Restart**, **Stop** e **Start**.
 
