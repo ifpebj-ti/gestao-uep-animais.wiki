@@ -194,7 +194,7 @@ O **Portainer CE** mostra os contêineres da VM com estado, logs e consumo, e re
    ```
 4. Entre em `https://painel.uepanimais.me` com o usuário `admin` e a senha do arquivo.
 
-**Usar:** em **Home → local → Containers** aparecem todos os serviços (`backend`, `frontend`, `data`, `db`, `caddy`, `alloy`...). Em cada um: **Logs**, **Stats** (CPU e memória) e os botões **Restart**, **Stop** e **Start**.
+**Usar:** em **Home**, clique no ambiente **primary** e depois em **Containers**: aparecem todos os serviços (`backend`, `frontend`, `data`, `db`, `caddy`, `alloy`...). Em cada um: **Logs**, **Stats** (CPU e memória) e os botões **Restart**, **Stop** e **Start**.
 
 **Cuidados:** quem entra no Portainer controla o Docker da VM. Não compartilhe a senha fora da equipe. O contêiner tem limite de 128 MB de memória.
 
