@@ -308,6 +308,42 @@ docker compose start backend
 
 As migrações **só andam para frente** (não há "down"): ao restaurar um backup mais antigo, o backend reaplica as migrações que faltarem ao iniciar.
 
+### 12.4 Teste de restauração
+
+O backup diário da produção (README, seção Backup; ADR 0014) só vale se voltar íntegro. Para conferir sem tocar em nenhum banco real, o `scripts/testar-restauracao.sh` roda no computador da equipe, que tem o Docker e a chave privada do age (a chave nunca vai para a VM):
+
+1. Baixar o `.sql.gz.age` mais recente do bucket (console da Oracle: Storage → Buckets → Objects → ⋮ → Download).
+2. No Git Bash, na pasta do repositório:
+
+   ```bash
+   ./scripts/testar-restauracao.sh ~/Downloads/diario_uep_AAAA-MM-DD_0300.sql.gz.age ~/Documents/chave-backup-uep.txt
+   ```
+
+   O script abre o backup numa pasta temporária, restaura num Postgres 16 descartável (parando no primeiro erro), mostra quantas linhas tem cada tabela e apaga o contêiner e o arquivo aberto no fim.
+3. Na VM, contar as linhas do banco de produção com a mesma consulta e comparar:
+
+   ```bash
+   set -a; . ./.env; set +a; docker compose exec -T db psql -U "$DB_USER" -d "$DB_NAME" -c "SELECT table_name AS tabela, (xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM %I', table_name), false, true, '')))[1]::text::int AS linhas FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' ORDER BY tabela;"
+   ```
+
+4. Apagar o `.age` baixado: o backup tem dados pessoais.
+
+**Resultado de 08/12/2026** (backup `diario_uep_2026-12-08_0300.sql.gz.age`): restaurado sem erros em 36 s, com as 11 tabelas iguais às da produção.
+
+| Tabela | Backup restaurado | Produção |
+|---|---|---|
+| animais | 15 | 15 |
+| atividades | 5 | 5 |
+| auditoria | 108 | 108 |
+| documentos | 2 | 2 |
+| estoque_movimentacoes | 16 | 16 |
+| insumos | 5 | 5 |
+| professor_ueps | 22 | 22 |
+| schema_migrations | 20 | 20 |
+| senha_recuperacao | 0 | 0 |
+| ueps | 4 | 4 |
+| users | 15 | 15 |
+
 ---
 
 ## 13. Observabilidade
