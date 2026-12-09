@@ -1,8 +1,10 @@
 # Matriz de Rastreabilidade
  
-**Projeto:** Gestão da UEP – Agropecuária (Animais) · **Versão:** 2.0 · **Data:** 02/12/2026 · **Sprint 18**
+**Projeto:** Gestão da UEP – Agropecuária (Animais) · **Versão:** 2.1 · **Data:** 08/12/2026 · **Sprint 18**
  
-Esta matriz liga cada item do Backlog à cadeia **Issue → PR → Testes → Pipeline → Demo → Release**. Os itens são identificados pelo **número da issue** (`#N`); a numeração antiga `US-NN` foi abandonada (para as issues #22 a #60, `US-NN` correspondia a `#N − 21`). PRs, testes e releases foram levantados do histórico do código na `main` de 02/12/2026, até o PR #240. O endurecimento da produção (#177 a #180) foi verificado na VM em 02/12/2026; as saídas dos comandos estão citadas nas linhas correspondentes. O estado das issues e os links das execuções do pipeline vêm da exportação do GitHub de 02/12/2026, 20h: 109 issues, 26 abertas, e 157 PRs, até o #266. As colunas **Execução do pipeline** e **Demo** dependem de evidências que só existem no GitHub Actions e no sistema em execução, e estão marcadas com `___` onde ainda faltam.
+Esta matriz liga cada item do Backlog à cadeia **Issue → PR → Testes → Pipeline → Demo → Release**. Os itens são identificados pelo **número da issue** (`#N`); a numeração antiga `US-NN` foi abandonada (para as issues #22 a #60, `US-NN` correspondia a `#N − 21`). PRs, testes e releases foram levantados do histórico do código na `main` de 02/12/2026, até o PR #240. O endurecimento da produção (#177 a #180) foi verificado na VM em 02/12/2026; as saídas dos comandos estão citadas nas linhas correspondentes. O estado das issues e os links das execuções do pipeline vêm da exportação do GitHub de 02/12/2026, 20h: 109 issues, 26 abertas, e 157 PRs, até o #266. As colunas **Execução do pipeline** e **Demo** dependem de evidências que só existem no GitHub Actions e no sistema em execução, e as capturas que ainda faltam anexar estão listadas na seção 11.
+
+**Atualização de 08/12/2026:** o estado das issues e dos PRs foi conferido de novo no GitHub (133 issues, 7 abertas; 154 PRs mergeados, até o #332). Os marcadores `🔓`, os status e as execuções do pipeline refletem essa data.
  
 ---
  
@@ -10,7 +12,7 @@ Esta matriz liga cada item do Backlog à cadeia **Issue → PR → Testes → Pi
  
 | Coluna | O que é | Onde está a evidência |
 |---|---|---|
-| **Issue** | Número da issue. `🔓` = issue ainda aberta no GitHub em 02/12/2026, 20h, embora a entrega esteja comprovada no código | Aba Issues e GitHub Projects |
+| **Issue** | Número da issue. `🔓` = issue ainda aberta no GitHub em 08/12/2026, embora a entrega esteja comprovada no código | Aba Issues e GitHub Projects |
 | **PR** | Pull Request mergeado na `main` que entregou o item | Aba Pull requests |
 | **Testes** | Arquivo de teste (nº de casos) que cobre o item | `backend/test/...`, `frontend/tests/...` |
 | **Pipeline** | Job do CI/CD que executa os testes | Aba Actions, execução do merge |
@@ -74,20 +76,20 @@ Entregas concluídas até **30/09/2026**, data do Marco 1 (Sprints 1 a 9). A div
 | Issue | Requisito | PR | Testes | Pipeline | Demo | Status | Observação |
 |---|---|---|---|---|---|---|---|
 | #27 | Listar UEPs | #16, #19, #223 | `ueps-animais.int` (6), `uepsEscopo.int` (3) | `migrate` | Fig. 2 | ✅ | Cada perfil enxerga só as próprias UEPs |
-| #28 | Cadastrar UEP | #16, #223, #231 | `uepsPolicy` (4), `ueps-animais.int` | `test`, `migrate` | ___ | ✅ | Escrita só para a Diretoria (#110); responsável precisa ser Professor e ter vínculo |
-| #29 | Editar UEP | #16, #110, #223 | `uepsPolicy`, `ueps-animais.int` | `test`, `migrate` | ___ | ✅ | |
-| #30 | Remover UEP | #16, #110, #222 | `uepsPolicy`, `uepExclusao.int` (5) | `test`, `migrate` | ___ | ✅ | Exclusão lógica com confirmação e restauração (ADR 0008) |
+| #28 | Cadastrar UEP | #16, #223, #231 | `uepsPolicy` (4), `ueps-animais.int` | `test`, `migrate` | Fig. 14 | ✅ | Escrita só para a Diretoria (#110); responsável precisa ser Professor e ter vínculo |
+| #29 | Editar UEP | #16, #110, #223 | `uepsPolicy`, `ueps-animais.int` | `test`, `migrate` | Fig. 15 | ✅ | |
+| #30 | Remover UEP | #16, #110, #222 | `uepsPolicy`, `uepExclusao.int` (5) | `test`, `migrate` | Fig. 16 | ✅ | Exclusão lógica com confirmação e restauração (ADR 0008) |
  
 ### Épico: Rebanho
  
 | Issue | Requisito | PR | Testes | Pipeline | Demo | Status | Observação |
 |---|---|---|---|---|---|---|---|
 | #31 | Listar animais com paginação | #16, #21, #225 | `ueps-animais.int`, `animaisValidators` (9) | `test`, `migrate` | Fig. 8 | ✅ | Teto nas listagens (#225) |
-| #32 | Cadastrar animal | #21, #16 | `ueps-animais.int` (cadastro), `animaisValidators`, `animaisGenetica` (6) | `test`, `migrate` | ___ | ✅ | |
+| #32 | Cadastrar animal | #21, #16 | `ueps-animais.int` (cadastro), `animaisValidators`, `animaisGenetica` (6), `telas.spec` (tela) | `test`, `migrate`, `test-frontend` | Fig. 17 | ✅ | |
 | #33 | Censo por categoria e raça | #16, #111 | `ueps-animais.int` (censo), `smoke.js` | `migrate` | Fig. 8 | ✅ | |
-| #34 | Detalhamento do animal | #66, #112 | `ueps-animais.int` (detalhe), `animaisGenetica` | `test`, `migrate` | ___ | ✅ | |
-| #35 | Editar animal | #66, #227 | `ueps-animais.int` (edição parcial), `animaisValidators`, `animaisEstados` (5), `animaisEstados.int` (2) | `test`, `migrate` | ___ | ✅ | Status reprodutivo com transições definidas; óbito e venda sem volta |
-| #36 | Remover animal | #66 | `ueps-animais.int` (remoção no escopo) | `migrate` | ___ | ✅ | |
+| #34 | Detalhamento do animal | #66, #112 | `ueps-animais.int` (detalhe), `animaisGenetica` | `test`, `migrate` | Fig. 18 | ✅ | |
+| #35 | Editar animal | #66, #227 | `ueps-animais.int` (edição parcial), `animaisValidators`, `animaisEstados` (5), `animaisEstados.int` (2) | `test`, `migrate` | Fig. 19 | ✅ | Status reprodutivo com transições definidas; óbito e venda sem volta |
+| #36 | Remover animal | #66 | `ueps-animais.int` (remoção no escopo) | `migrate` | Fig. 20 | ✅ | |
 | #37 | Filtrar por categoria, raça, status e disponibilidade | #16, #112, #113 | `ueps-animais.int` (filtros), `animaisDisponibilidade` (7) | `test`, `migrate` | Fig. 8 | ✅ | |
 | #38 | Buscar animal por identificador | #16 | `ueps-animais.int` (busca) | `migrate` | Fig. 8 | ✅ | |
  
@@ -139,16 +141,16 @@ Entregas de **01/10/2026 em diante** (Sprints 10 a 18, Marco 2, com entrega fina
  
 | Issue | Requisito | PR | Testes | Pipeline | Demo | Status | Observação |
 |---|---|---|---|---|---|---|---|
-| #25 | Recuperação de senha | #156, #219, #191 | `recuperacaoSenha.int` (6), `redefinirSenha` (1), `redefinirSenha.int` (2), `email` (5) | `test`, `migrate` | ___ | ⚠️ | Endpoints `/api/auth/esqueci-senha` e `/api/auth/redefinir-senha` e tela "Esqueci minha senha". **Depende de SMTP configurado na VM**: sem ele a API responde 503 |
-| #26 | Troca de senha pelo usuário logado | #217, #226 | `propriaSenha.int` (5), `senha` (3) | `test`, `migrate` | ___ | ✅ | `PATCH /api/users/me/senha`; política de senha forte |
+| #25 | Recuperação de senha | #156, #219, #191 | `recuperacaoSenha.int` (6), `redefinirSenha` (1), `redefinirSenha.int` (2), `email` (5) | `test`, `migrate` | Fig. 21 | ⚠️ | Endpoints `/api/auth/esqueci-senha` e `/api/auth/redefinir-senha` e tela "Esqueci minha senha". **Depende de SMTP configurado na VM**: sem ele a API responde 503 |
+| #26 | Troca de senha pelo usuário logado | #217, #226 | `propriaSenha.int` (5), `senha` (3) | `test`, `migrate` | Fig. 22 | ✅ | `PATCH /api/users/me/senha`; política de senha forte |
  
 ### Épico: Estoque
  
 | Issue | Requisito | PR | Testes | Pipeline | Demo | Status | Observação |
 |---|---|---|---|---|---|---|---|
-| #39 | Registrar entrada e saída de ração | #98, #99, #114, #235 | `estoqueValidators` (7), `estoque-compras.int` (5), `insumoExclusao.int` (1) | `test`, `migrate` | ___ | ✅ | Rota de exclusão de insumo criada em #235 |
-| #40 | Ver nível atual e consumo estimado | #98, #99, #114 | `estoqueAlertas` (5), `estoque-compras.int` | `test`, `migrate` | ___ | ✅ | |
-| #41 | Alerta de nível crítico | #115, #128 | `estoqueAlertas` (5), `estoque-compras.int` | `test`, `migrate` | ___ | ✅ | Issue fechada em 16/09, antes do PR #115 (03/11). O alerta do Painel passou a usar dados reais em #128 |
+| #39 | Registrar entrada e saída de ração | #98, #99, #114, #235 | `estoqueValidators` (7), `estoque-compras.int` (5), `insumoExclusao.int` (1), `telas.spec` (movimentação) | `test`, `migrate`, `test-frontend` | Fig. 23 | ✅ | Rota de exclusão de insumo criada em #235 |
+| #40 | Ver nível atual e consumo estimado | #98, #99, #114 | `estoqueAlertas` (5), `estoque-compras.int` | `test`, `migrate` | Fig. 23 | ✅ | |
+| #41 | Alerta de nível crítico | #115, #128 | `estoqueAlertas` (5), `estoque-compras.int` | `test`, `migrate` | Fig. 23 | ✅ | Issue fechada em 16/09, antes do PR #115 (03/11). O alerta do Painel passou a usar dados reais em #128 |
 | #253 | Necessidades de compra de insumos | #101, #102 | `comprasAlgoritmo` (8), `estoque-compras.int` | `test`, `migrate` | Fig. 9 | ✅ | Registro por UEP e acompanhamento pela Diretoria. Issue criada em retrospecto em 02/12 |
  
 ### Épico: Notas fiscais
@@ -178,7 +180,7 @@ Entregas de **01/10/2026 em diante** (Sprints 10 a 18, Marco 2, com entrega fina
 | Issue | Requisito | PR | Testes | Pipeline | Demo | Status | Observação |
 |---|---|---|---|---|---|---|---|
 | #50 | Deploy em VM na nuvem, com domínio, proxy reverso e HTTPS | #105, #121 | k6 contra `https://api.uepanimais.me` | `docker` | `https://uepanimais.me` | ✅ | Entrega comprovada; fechar a issue. Endurecimento da produção (#177 a #180) entregue no #240 e verificado na VM |
-| #51 🔓 | Observabilidade: métricas, logs e traces | — | — | — | — | ❌ | Não realizada. O ADR 0005 (proposto) define a versão leve: logs em stdout com rotação, healthchecks e monitor externo de uptime |
+| #51 | Observabilidade: métricas, logs e traces | #317, #318, #320, #329 | n/a | n/a | Painel no Grafana Cloud | ✅ | Agente Alloy na VM envia ao Grafana Cloud as métricas da VM e de cada contêiner, os logs por serviço e os traces; painel versionado em `grafana/painel-sisgep.json`; logs sem o ruído de robôs e painel só com erros reais (#329) |
 | #52 | Teste de carga básico | #106, #108 | `loadtest/k6-smoke.js` (10 VUs por 80 s, 0% de falhas, p95 142 ms) | Execução manual | Saída do k6 | ✅ | |
 | #252 | Imagem do backend sem npm, yarn e corepack | #69, #136 | Trivy sobre a imagem | `docker` | — | ✅ | Reduz a superfície de ataque; Trivy sem CRITICAL ou HIGH com correção disponível. Issue criada em retrospecto em 02/12 |
 | #254 | Origem de CORS configurável por ambiente | #105 | `smoke.js` | `migrate` | — | ✅ | `CORS_ORIGINS` por ambiente; pré-requisito do deploy com domínio (#50). Issue criada em retrospecto em 02/12 |
@@ -187,8 +189,8 @@ Entregas de **01/10/2026 em diante** (Sprints 10 a 18, Marco 2, com entrega fina
 | #260 | Cache do buildx e origem da base do Trivy | #162 | Job `docker` | `docker` | — | ✅ | `cache-to` só no push e base do Trivy vinda do GHCR, autenticada. Issue criada em retrospecto em 02/12 |
 | #245 | Maintainability e Reliability acima de Good no GitHub Code Quality | #316 | n/a | `CodeQL - Code Quality` | Fig. 13 | ✅ | As duas notas em **Excellent**, com 0 achados, em 07/12/2026, depois de corrigir os dois últimos apontamentos do CodeQL (condicional inútil em `script.js` e função sem uso em `fluxos.spec.js`, #315) |
 | #246 | Cobertura mínima de 70% nos componentes e fluxos críticos | #204, #211 | backend 90%, dados 90%, frontend 70% | `test`, `migrate`, `test-frontend` | — | ✅ | Gates elevados em 08/12: frontend de 55% para 70% (78,3% medido, com testes de animal, movimentação, documentos, acessos e relatórios) e serviço de dados de 70% para 90% (100%). Cobertura por componente na seção 1 |
-| #248 🔓 | Plataforma de gerenciamento de contêineres | — | n/a | n/a | — | ⏳ | Não iniciada; VM de 1 GB exige opção leve |
-| #249 🔓 | Preparar o ambiente de produção para a demonstração | — | k6 e smoke contra produção | `docker` | — | ⏳ | Popular o banco, fazer backup, rotacionar o `JWT_SECRET` (#182) e publicar a release `v0.5.0` |
+| #248 | Plataforma de gerenciamento de contêineres | #321, #322 | n/a | n/a | Portainer na VM | ✅ | Portainer CE para gerenciar os contêineres da VM (#321); o passo das estatísticas saiu da documentação (#322) |
+| #249 | Preparar o ambiente de produção para a demonstração | #328 | `scripts/testar-restauracao.sh`, k6 e smoke contra produção | `docker` | Guia de Execução, 12.4 | ✅ | Backup diário restaurado num banco descartável, com a contagem das 11 tabelas conferida em 08/12; `JWT_SECRET` rotacionado em 05/12 (#182); release `v0.5.0` publicada em 05/12 |
  
 ### Épico: Segurança
  
@@ -198,7 +200,7 @@ Entregas de **01/10/2026 em diante** (Sprints 10 a 18, Marco 2, com entrega fina
 | #258 | Senha do banco obrigatória e log SQL sem parâmetros | #130, #131 | `db` (configuração) | `test` | — | ✅ | Produção recusa iniciar sem `DB_PASSWORD` ou com o valor de exemplo. Issue criada em retrospecto em 02/12 |
 | #262 | Trilha de auditoria somente inserção | #212 | `auditoria.int` | `test`, `migrate` | — | ✅ | `GET /api/auditoria` restrito à Diretoria; registro imutável; ADR 0007. Issue criada em retrospecto em 02/12 |
 | #263 | Cabeçalhos da API e fim da enumeração de contas | #228, #229 | `seguranca` (middleware) | `test` | — | ✅ | Sem `X-Powered-By`, health enxuto e respostas de login iguais para e-mail certo e errado. Issue criada em retrospecto em 02/12 |
-| #247 🔓 | Zero bugs críticos abertos | — | n/a | n/a | — | ⏳ | Depende de encerrar os achados `prioridade-1` da auditoria |
+| #247 | Zero bugs críticos abertos | — | n/a | n/a | Aba Issues | ✅ | **Verificado em 08/12/2026:** nenhuma issue aberta com label `bug` (22 fechadas) ou `prioridade-1` (4 fechadas). As 7 abertas são melhorias e processo, nenhuma é bug: #42, #168, #173, #184, #304, #307 e esta. Comandos na seção 10 |
  
 ### Épico: Documentação
  
@@ -209,7 +211,7 @@ Entregas de **01/10/2026 em diante** (Sprints 10 a 18, Marco 2, com entrega fina
 | #242 | Manual de Uso do Sistema | Wiki | n/a | n/a | — | ✅ | Publicado na Wiki (Sprint 15) |
 | #243 | Guia de Segurança e Privacidade | Wiki | n/a | n/a | — | ✅ | Publicado na Wiki (Sprint 15) |
 | #264 | Documentação de segurança do backend e ADRs 0006 a 0009 | #234 | n/a | n/a | — | ✅ | ADRs de sessão revogável, trilha de auditoria, política de senha e fim do autocadastro. Issue criada em retrospecto em 02/12 |
-| #244 🔓 | Consolidar as evidências story → PR → testes → pipeline → demo | Este documento | n/a | n/a | — | ⏳ | Faltam os links de execução dos PRs #157 e #188 e as capturas novas de demonstração |
+| #244 | Consolidar as evidências story → PR → testes → pipeline → demo | Este documento | n/a | n/a | Esta página | ✅ | Revisada em 08/12: estado das issues, PRs até o #332, todas as execuções da seção 6 com link, cobertura por componente e uma figura de demonstração para cada story (seção 11); vinculada na Home da Wiki |
  
 ---
  
@@ -222,12 +224,12 @@ Entregas de **01/10/2026 em diante** (Sprints 10 a 18, Marco 2, com entrega fina
 | #139 | Varredura de segredos no histórico e automação no CI | #152, #157 | Job `secrets` (Gitleaks); `.gitleaksignore` | `secrets` | ✅ |
 | #140 | Backlog no GitHub Projects, milestones e critérios de aceitação | — | Issues organizadas por épico e prioridade | n/a | ✅ |
 | #141 | Branch protection na `main` | #238 (CODEOWNERS) | Ruleset `proteger-main` ativo | Settings → Rules | ✅ |
-| #142 🔓 | Registrar revisões técnicas cruzadas nos PRs | — | CONTRIBUTING.md exige aprovação de outro integrante | n/a | ⏳ |
+| #142 | Registrar revisões técnicas cruzadas nos PRs | — | `CONTRIBUTING.md` e o ruleset `proteger-main` exigem a aprovação de outro integrante; revisões com comentários na timeline dos PRs | n/a | ✅ |
 | #143 | DoD no template de PR | #160 | `.github/PULL_REQUEST_TEMPLATE.md` | n/a | ✅ |
 | #144 | ADRs em `docs/adr/` | #153 | `docs/adr` com 9 ADRs | n/a | ✅ |
 | #145 | Diagrama de arquitetura em Mermaid no README | #160 | README | n/a | ✅ |
 | #146 | Revisão de Clean Code | #154 | Comentários e nomes do backend | `lint` | ✅ |
-| #147 🔓 | Acesso de leitura e contas de teste ao time auditor | #155, #215 | Seed de produção sem contas demo com senha padrão | n/a | ⚠️ |
+| #147 | Acesso de leitura e contas de teste ao time auditor | #155, #215 | Seed de produção sem contas demo com senha padrão | n/a | ⚠️ |
 | #148 | Badges automáticos de cobertura no README | #188 | Job `badges-cobertura` | `badges-cobertura` | ✅ |
 | #149 | Resumo e URL na seção About | — | Configuração do repositório | n/a | ✅ |
 | #189 | Separar badges de CI e CD | #188 | `ci.yml`, `cd.yml` e README | `ci`, `cd` | ✅ |
@@ -236,29 +238,29 @@ Entregas de **01/10/2026 em diante** (Sprints 10 a 18, Marco 2, com entrega fina
  
 ## 5. Achados da auditoria cruzada (#163 a #187) e correções de segurança
  
-O estado das issues é o do levantamento de 30/11; a coluna **Entrega** reflete o código da `main` de 02/12.
+O estado das issues e a coluna **Status** refletem o GitHub e o código da `main` de 08/12/2026.
  
 ### Backend
  
 | Issue | Correção | PR | Testes | Status |
 |---|---|---|---|---|
-| #163 🔓 | Limitar tentativas de login e de cadastro | #213, #214, #225 | `limiteLogin.int` (5), `loginTempo.int` (2), `limiteExportacao.int` (2), `limiteTentativas` (5) | ✅ |
-| #164 🔓 | Autocadastro deve criar conta pendente | #220 | `contas.int` (4), `authGoogle.int` (9) | ✅ (autocadastro desligado; conta nova pelo Google nasce pendente) |
-| #165 🔓 | Perfis somente leitura não criam atividades | #224 | `atividadesAutoria.int` (2) | ✅ |
-| #166 🔓 | Reduzir validade do token e encerrar a sessão no servidor | #216 | `sessao.int` (3), `jwt` (7) | ⚠️ Sessão revogável e `POST /api/auth/logout`; a validade padrão do token continua 8h |
-| #167 🔓 | Rejeitar HTML em campos de texto livre | #236 | `htmlArmazenado.int` (2), `validacao` (4) | ✅ |
-| #168 🔓 | Testes para o serviço de dados (Flask) | — | `data/test/test_app.py` (1 teste) | ⏳ |
+| #163 | Limitar tentativas de login e de cadastro | #213, #214, #225 | `limiteLogin.int` (5), `loginTempo.int` (2), `limiteExportacao.int` (2), `limiteTentativas` (5) | ✅ |
+| #164 | Autocadastro deve criar conta pendente | #220 | `contas.int` (4), `authGoogle.int` (9) | ✅ (autocadastro desligado; conta nova pelo Google nasce pendente) |
+| #165 | Perfis somente leitura não criam atividades | #224 | `atividadesAutoria.int` (2) | ✅ |
+| #166 | Reduzir validade do token e encerrar a sessão no servidor | #216, #293 | `sessao.int` (3), `jwt` (7) | ✅ Sessão revogável, `POST /api/auth/logout` e sessão de 2 h renovada enquanto está em uso (#293) |
+| #167 | Rejeitar HTML em campos de texto livre | #236 | `htmlArmazenado.int` (2), `validacao` (4) | ✅ |
+| #168 🔓 | Testes para o serviço de dados (Flask) | #246 | `data/test/test_app.py` (3 testes, 100% de cobertura) | ⏳ O serviço só tem `/health`; falta registrar a decisão de escopo em ADR |
  
 ### Frontend
  
 | Issue | Correção | PR | Testes | Status |
 |---|---|---|---|---|
-| #169 🔓 | Corrigir XSS armazenado: escapar os dados da API | #236 (backend) | `htmlArmazenado.int` | ⚠️ O backend recusa HTML e neutraliza o já gravado; o `script.js` usa `escaparHtml`, mas a revisão de todos os `innerHTML` não foi concluída |
-| #170 🔓 | Preparar para CSP restrita e SRI | — | — | ⏳ CSP em Report-Only no PR de endurecimento do Caddy; sem SRI |
-| #171 🔓 | Tela de cadastro avisa que a conta aguarda aprovação | — | — | ⏳ O autocadastro foi desligado; o link "Cadastre-se" ainda aparece na tela de login |
-| #172 🔓 | Chamar o logout do servidor ao clicar em Sair | — | — | ⏳ O endpoint existe (#216), mas o `logout()` do frontend só limpa o token local |
-| #173 🔓 | Testes automatizados do front-end | #204 | `login.spec` (5), `calendario.spec` (14), `fluxos.spec` (17), `acessibilidade.spec` (2) | ✅ Gate de 55% no job `test-frontend` |
-| #174 🔓 | Remover comentários HTML com nomes de perfis | — | — | ⏳ O `index.html` ainda tem 41 comentários |
+| #169 | Corrigir XSS armazenado: escapar os dados da API | #236 (backend), #269 (frontend) | `htmlArmazenado.int` (2), `seguranca.spec` (escape da saída) | ✅ O backend recusa HTML e o frontend escapa todo dado da API antes de inserir no HTML |
+| #170 | Preparar para CSP restrita e SRI | #287, #292 | `seguranca.spec` (CSP e iframe do Google) | ✅ CSP aplicada sem `unsafe-inline` nos estilos, com fontes do próprio site e o botão do Google isolado num iframe com CSP própria |
+| #171 | Tela de cadastro avisa que a conta aguarda aprovação | #220 | `contas.int` (4) | ✅ Fechada em 05/12: o autocadastro foi desligado no backend (#220); o link "Cadastre-se" continua na tela de login (seção 10) |
+| #172 | Chamar o logout do servidor ao clicar em Sair | #286 | `seguranca.spec` (cookie HttpOnly) | ✅ Sessão em cookie HttpOnly e o Sair chama `POST /api/auth/logout` |
+| #173 🔓 | Testes automatizados do front-end | #204, #246 | `login.spec` (5), `calendario.spec` (14), `fluxos.spec` (18), `seguranca.spec` (15), `acessibilidade.spec` (2), `telas.spec` (7) | ⚠️ Playwright no CI com gate de 70% e teste que reprova HTML sem escape; falta o critério dos testes unitários com Vitest |
+| #174 | Remover comentários HTML com nomes de perfis | #291 | `seguranca.spec` (comentários do HTML) | ✅ Nenhum comentário do HTML publicado descreve perfis ou rotas da API |
  
 ### DevOps
  
@@ -270,11 +272,11 @@ O estado das issues é o do levantamento de 30/11; a coluna **Entrega** reflete 
 | #178 | Atualizar o nginx e esconder a versão | #80, #190, #240 | ✅ Base `nginx:1.29-alpine`; `server_tokens off` em `frontend/nginx-security.conf`, copiado para `/etc/nginx/conf.d/00-server-tokens.conf`. Verificado na VM: `nginx -T` mostra a diretiva e a resposta traz `Server: nginx` sem versão |
 | #179 | Parar de publicar as portas 3000 e 5000 | #240 | ✅ Nenhum serviço de aplicação publica porta no `docker-compose.prod.yml`; só o Caddy expõe 80 e 443. Security List sem regras para 3000, 5000 e 8080 e regras residuais removidas do iptables. Verificado de fora: `Test-NetConnection` retorna `False` em 3000, 5000 e 8080, e `True` em 443 |
 | #180 | Limpar logs antigos da VM e limitar o tamanho dos logs | #240 | ✅ Âncora `x-logging` nos compose de produção e de proxy (`json-file`, `max-size 10m`, `max-file 3`). Verificado na VM: os 5 contêineres rodam com essa configuração e os logs ocupam 380 kB; disco em 24% |
-| #181 🔓 | Trocar as senhas padrão das contas semente | #155, #215 | ✅ Produção não cria contas demo com senha padrão e recusa o login delas |
-| #182 🔓 | Rotacionar o `JWT_SECRET` de produção | — | ⏳ |
+| #181 | Trocar as senhas padrão das contas semente | #155, #215 | ✅ Produção não cria contas demo com senha padrão e recusa o login delas |
+| #182 | Rotacionar o `JWT_SECRET` de produção | — (feito na VM) | ✅ Rotacionado em 05/12/2026, com 96 caracteres hexadecimais; as sessões antigas foram encerradas |
 | #183 | Exigir `Closes #N` em todo PR | #239 | ✅ Check `vinculo-issue` no `pr.yml` e obrigatório no ruleset; fechada em 02/12. O PR #266 já passou por ele |
 | #184 🔓 | Registrar Sprints e retrospectivas | — | ⏳ |
-| #185 🔓 | Endurecer a esteira (Actions por SHA, imagens fixas, ZAP ativo, Dockerfiles sem root) | #132, #134, #209 | ⚠️ Trivy fixado por commit, container do backend sem root, Actions agrupadas no Dependabot; Actions ainda por tag |
+| #185 | Endurecer a esteira (Actions por SHA, imagens fixas, ZAP ativo, Dockerfiles sem root) | #132, #134, #209, #330 | ✅ Todas as Actions e as imagens do Gitleaks e do ZAP fixadas por SHA; ZAP reprova alerta novo (`.zap/rules.tsv`); os contêineres do backend, do frontend e do serviço de dados rodam sem root (#330) |
 | #186 | Triar e agrupar os PRs do Dependabot | #205 | ✅ `dependabot.yml` agrupado, limite de PRs e major ignorado em npm e pip |
 | #265 | Remover o cabeçalho `Via` e a CSP duplicada da API | #266 | ✅ Achado na verificação do #240. `-Via` no snippet `(seguranca)` e CSP Report-Only retirada do bloco da API, que já recebe a política aplicada do backend |
 | #187 | Padronizar nomes de branch e impedir commits diretos | #238 | ✅ `CONTRIBUTING.md` define `tipo/issue-N-descricao` e o push direto é bloqueado pelo ruleset; fechada em 02/12 |
@@ -310,16 +312,19 @@ O estado das issues é o do levantamento de 30/11; a coluna **Entrega** reflete 
 | PR #117 (testes de integração e cobertura) | `b85a899` | Gate de cobertura (`migrate`), testes unitários (`test`) e `docker` com Trivy | [Actions #41762881280](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/41762881280) |
 | PR #121 (proxy reverso e HTTPS) | `88fb6e3` | Pipeline completo antes do deploy com Caddy e domínio | [Actions #42959724236](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/42959724236) |
 | PR #126 (release automática) | `dea02e8` | Job `release`: tag `v0.4.1`, Release e imagens `0.4.1` | [Actions #44236116976](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/44236116976) |
-| PR #157 (SCA, segredos e DAST) | ___ | Jobs `sca`, `secrets` e `dast` do `security.yml` | ___ |
-| PR #188 (CI e CD separados, badges) | ___ | `ci.yml`, `cd.yml` e job `badges-cobertura` | ___ |
+| PR #157 (SCA, segredos e DAST) | `bfdd643` | Jobs `sca`, `secrets` e `dast` do `security.yml` | [Security #45257985087](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/45257985087) · [CI/CD #45257985081](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/45257985081) |
+| PR #188 (CI e CD separados, badges) | `2aeaf58` | `ci.yml`, `cd.yml` e job `badges-cobertura` | [CI #46326352792](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/46326352792) · [CD #46326352733](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/46326352733) |
 | PR #204 (testes do frontend) | `e744db3` | Job `test-frontend` com Playwright e gate de 55% | [CI #46567954009](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/46567954009) |
 | PR #239 (`vinculo-issue`) | `1387dc2` | Check `vinculo-issue` em `pr.yml` | [CI #46804863544](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/46804863544) |
 | PR #240 (endurecimento da produção) | `34330e0` | `ci.yml` completo antes do deploy do endurecimento | [CI #46974171557](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/46974171557) · [Security #46974171754](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/46974171754) |
 | PR #266 (cabeçalho `Via` e CSP da API) | `5da9f6f` | Check `vinculo-issue` exigindo `Closes #265`; CI, CD e Security verdes | [CI #46980370746](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/46980370746) · [CD #46980370955](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/46980370955) |
+| PR #328 (teste de restauração do backup) | `85c770a` | Pipeline completo do script de restauração (#249) | [CI #47981582655](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/47981582655) · [CD #47981582667](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/47981582667) |
+| PR #330 (esteira endurecida, contêineres sem root) | `89ccaff` | Actions fixadas por SHA, ZAP reprovando alerta novo (`dast`) e imagens sem root (#185) | [CI #48182057628](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/48182057628) · [Security #48182057672](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/48182057672) · [CD #48182057640](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/48182057640) |
+| PR #332 (SBOM e attestation) | `a83454a` | Imagens publicadas com SBOM, proveniência e attestation assinada; CodeQL padrão | [CD #48184611415](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/48184611415) · [CodeQL #48184612489](https://github.com/ifpebj-ti/gestao-uep-animais/actions/runs/48184612489) |
  
-Na coluna **Pipeline** das seções 2 e 3, os jobs citados podem ser verificados nestas execuções. Faltam os links dos PRs #157 e #188, de 23 e 29/11: abra o commit do merge na aba Commits e clique no sinal de verificação.
+Na coluna **Pipeline** das seções 2 e 3, os jobs citados podem ser verificados nestas execuções. Todas foram conferidas em 08/12/2026 e terminaram com sucesso. O PR #157 é anterior à separação de CI e CD (#188), por isso o workflow aparece como `CI/CD`.
  
-Além dos quatro workflows do repositório, roda o **CodeQL - Code Quality**, configurado pelo próprio GitHub, com 70 execuções nos últimos dois dias e todas verdes.
+Além dos quatro workflows do repositório, rodam o **CodeQL - Code Quality** e, desde 08/12, a análise de segurança **CodeQL** (configuração padrão do GitHub), em cada PR e merge na `main`.
  
 ---
  
@@ -342,7 +347,18 @@ Capturas feitas com HTTPS ativo (cadeado do navegador), com os perfis **Diretori
 | Fig. 11 | Notas Fiscais do Professor: envio de PDF para a Diretoria | Documentos (Sprint 13) |
 | Fig. 12 | Minha Equipe: integrantes, perfis, status e inclusão de integrante | #24 (Professor gerencia a própria equipe) |
  
-**Ainda sem demonstração:** cadastro, detalhe, edição e remoção de animal (#32, #34, #35, #36), e Estoque, alertas, Compras e Calendário **com dados** (#39 a #41 e Sprints 10 a 14). As Fig. 9 e 10 mostram as telas vazias; o ideal é recapturar depois de popular o banco (Sprint 17).
+| Fig. 14 | Cadastro de UEP pela Diretoria | #28 |
+| Fig. 15 | Edição de UEP | #29 |
+| Fig. 16 | Remoção de UEP com confirmação | #30 |
+| Fig. 17 | Cadastro de animal | #32 |
+| Fig. 18 | Detalhe do animal | #34 |
+| Fig. 19 | Edição do animal (status reprodutivo) | #35 |
+| Fig. 20 | Remoção de animal com confirmação | #36 |
+| Fig. 21 | Esqueci minha senha (e-mail enviado) | #25 |
+| Fig. 22 | Troca da própria senha em "Meu perfil" | #26, #86 |
+| Fig. 23 | Estoque com insumos, nível, consumo estimado e alerta crítico | #39, #40, #41 |
+
+As Fig. 14 a 23 completam a demonstração das stories; enquanto não forem anexadas, a seção 11 as marca como pendentes.
  
 ---
  
@@ -355,8 +371,10 @@ Capturas feitas com HTTPS ativo (cadeado do navegador), com os perfis **Diretori
 | `v0.3.0` | 29/09/2026 | Entrega do Marco 1 (documentação e `docker-compose.prod.yml`) | Aba Releases, `CHANGELOG.md` |
 | `v0.4.0` | 18/11/2026 | Sprints 3 a 15: estoque, compras, relatórios, atividades, HTTPS, testes e k6 | Aba Releases, `CHANGELOG.md` |
 | `v0.4.1` a `v0.4.63` | 18/11 a 02/12/2026 | Releases patch automáticas, uma por merge na `main` (job `release`, PR #126) | Aba Releases e aba Packages |
+| `v0.5.0` | 05/12/2026 | Fechamento da Unidade 2: segurança da auditoria, sessão em cookie HttpOnly, CSP estrita | Aba Releases, `CHANGELOG.md` |
+| `v0.5.1` a `v0.5.24` | 05 a 08/12/2026 | Releases patch automáticas: observabilidade, Portainer, teste de restauração, esteira endurecida, SBOM e attestation | Aba Releases e aba Packages |
  
-A partir da `v0.4.1`, **cada merge na `main` gera tag, Release e imagens versionadas** (`frontend`, `backend` e `data` com a mesma versão, em amd64 e arm64). Mudanças de minor ou major são tagueadas manualmente (`vX.Y.0`); o `CHANGELOG.md` registra só as minor e as mudanças ainda não lançadas, com a próxima versão (`v0.5.0`) prevista para o fechamento da unidade.
+A partir da `v0.4.1`, **cada merge na `main` gera tag, Release e imagens versionadas** (`frontend`, `backend` e `data` com a mesma versão, em amd64 e arm64). Mudanças de minor ou major são tagueadas manualmente (`vX.Y.0`); o `CHANGELOG.md` registra só as minor e as mudanças ainda não lançadas, e a `v0.5.0` marca o fechamento da Unidade 2.
  
 ---
  
@@ -381,19 +399,20 @@ As 13 páginas da Wiki do repositório, na ordem em que foram produzidas.
 | Estratégia de Testes | 18 | 2 | #241 |
 
 ## 10. Lacunas conhecidas
- 
-- **Frontend (auditoria):** #170 (CSP e SRI), #171 (aviso no cadastro), #172 (logout no servidor) e #174 (comentários HTML) ainda não têm entrega; #169 está parcial.
-- **Serviço de dados:** só 1 teste (#168).
-- **Tela de login:** mantém o link "Cadastre-se", embora o autocadastro público esteja desligado no backend.
+
+Situação em 08/12/2026.
+
+- **Bugs críticos (#247):** nenhum aberto. Verificação feita com `gh issue list --state open --label bug` e `gh issue list --state open --label prioridade-1`, que não retornam nenhuma issue; as 22 issues `bug` e as 4 `prioridade-1` do projeto estão fechadas.
+- **Serviço de dados (#168):** só tem a rota `/health`; falta registrar em ADR a decisão de escopo.
+- **Testes do frontend (#173):** falta o critério de testes unitários (Vitest e jsdom) para o `escaparHtml`.
+- **Notas fiscais (#42):** o envio de PDF está em produção, mas o vínculo da nota a uma compra ou entrada de animal não foi comprovado.
+- **Processo (#184):** falta a Sprint 17 como campo `Iteration` no GitHub Projects, a automação que move o card para `Done` e a issue de retrospectiva.
+- **Depois da entrega:** #304 (segundo fator no login da Diretoria) e #307 (HSTS preload, que só deve ser pedido com o domínio estável).
+- **Tela de login:** mantém o link "Cadastre-se", embora o autocadastro público esteja desligado no backend (#220).
 - **Recuperação de senha (#25):** depende de SMTP configurado na VM.
-- **Governança do repositório:** ruleset da `main` ativo (#60, #141, #175, #176, #183 e #187 fechadas em 02/12). Seguem pendentes #182 (rotação do `JWT_SECRET`), #184 (registro de Sprints) e #142 (revisões técnicas cruzadas nos PRs).
-- **Produção:** endurecimento (#177 a #180) entregue no #240 e o cabeçalho `Via` com a CSP duplicada (#265) no #266, tudo verificado na VM em 02/12. Resta a rotação do `JWT_SECRET` (#182).
-- **Issues já entregues ainda abertas (🔓):** #163, #164, #165, #167 e #173 estão prontas e podem ser fechadas citando o PR. #181 também, com a ressalva de confirmar as senhas em produção. Com ressalva: #42, #147, #166, #169 e #185.
-- **Observabilidade (#51):** não implementada; escopo reduzido definido no ADR 0005.
-- **Painel do frontend:** o indicador de estoque passou a usar dados reais (#128), mas o KPI "Notas fiscais recentes" (valor 3) continua escrito no `index.html`, e não vem da API.
-- **Execuções do pipeline:** faltam só os links dos PRs #157 e #188.
-- **Demos:** faltam as capturas de recuperação de senha, troca de senha e "Meu perfil".
-- **Marco 2:** das issues #244 a #249, abertas em 02/12, a #245 (GitHub Code Quality) foi concluída em 07/12. Seguem pendentes: evidências da rastreabilidade, cobertura de 70% nos fluxos críticos, zero bugs críticos, plataforma de contêineres e preparação da demonstração.
+- **Painel do frontend:** o KPI "Notas fiscais recentes" (valor 3) continua escrito no `index.html`, e não vem da API.
+- **Demonstração:** faltam anexar as capturas das Fig. 14 a 23 (seção 11).
+
 ## 11. Lista de figuras
  
 ### Fig. 1 – Login do SISGEP
@@ -434,3 +453,33 @@ As 13 páginas da Wiki do repositório, na ordem em que foram produzidas.
 
 ### Fig. 13 – GitHub Code Quality (07/12/2026)
 ![Fig. 13 – Maintainability e Reliability em Excellent, com 0 achados, no GitHub Code Quality em 07/12/2026](https://github.com/user-attachments/assets/aeab46eb-2f2f-4ea4-9360-7d6afcfec64b)
+
+### Fig. 14 – Cadastro de UEP pela Diretoria
+_Captura pendente._
+
+### Fig. 15 – Edição de UEP
+_Captura pendente._
+
+### Fig. 16 – Remoção de UEP com confirmação
+_Captura pendente._
+
+### Fig. 17 – Cadastro de animal
+_Captura pendente._
+
+### Fig. 18 – Detalhe do animal
+_Captura pendente._
+
+### Fig. 19 – Edição do animal
+_Captura pendente._
+
+### Fig. 20 – Remoção de animal com confirmação
+_Captura pendente._
+
+### Fig. 21 – Esqueci minha senha
+_Captura pendente._
+
+### Fig. 22 – Troca da própria senha
+_Captura pendente._
+
+### Fig. 23 – Estoque com insumos e alerta crítico
+_Captura pendente._
