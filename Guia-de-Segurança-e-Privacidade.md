@@ -59,12 +59,12 @@ Tratamento para execução das atividades de ensino e gestão da instituição p
 | Direito | Atendimento atual |
 |---|---|
 | Confirmação e acesso aos dados | Manual, pela Diretoria (contas de Professor) ou pelo Professor (sua equipe) |
-| Correção | O próprio titular, em **Meu perfil**, ou o gestor da conta (`PATCH /api/users/:id`) |
-| Eliminação ou desativação | Gestor desativa (`ativo = false`) ou remove a conta (`DELETE /api/users/:id`) |
+| Correção | Edição do cadastro pelo gestor da conta (`PATCH /api/users/:id`) |
+| Eliminação ou desativação | Gestor desativa (`ativo = false`) ou remove a conta (`DELETE /api/users/:id`); o titular pode apagar a própria conta confirmando a senha (`DELETE /api/users/me`, ADR 0009) |
 | Informação sobre compartilhamento | Seção 3.4 deste guia |
 | Portabilidade | Sob solicitação, por exportação manual |
 
-**Autoatendimento:** em **Meu perfil** o titular vê os próprios dados e troca a própria senha (exige a senha atual). Exportar ou eliminar a própria conta ainda passa pelo gestor.
+**Autoatendimento:** em **Meu perfil** o titular vê os próprios dados. A API já permite trocar a própria senha (`PATCH /api/users/me/senha`, exige a senha atual) e apagar a própria conta (`DELETE /api/users/me`), mas essas duas ações **ainda não têm tela**. Fica como melhoria.
 
 ### 3.4 Compartilhamento com terceiros
 
@@ -232,7 +232,7 @@ Situação em 09/12/2026 dos riscos levantados na versão 1.0 (11/11/2026):
 | 8 | Sem backup automatizado | Alta | ✅ Tratado: backup diário, cópia criptografada fora da VM e teste de restauração (ADR 0014) |
 | 9 | Logs sem rotação nem retenção | Média | 🟡 Em parte: rotação de 3 × 10 MB por contêiner e 14 dias no Grafana Cloud. **Prazo formal de retenção a definir com o DPO** |
 | 10 | Sem observabilidade | Média | ✅ Tratado: métricas, logs e traces no Grafana Cloud (ADR 0017) |
-| 11 | Sem política de retenção nem autoatendimento do titular | Média | 🟡 Em parte: **Meu perfil** com troca da própria senha. **Política de retenção continua aberta** |
+| 11 | Sem política de retenção nem autoatendimento do titular | Média | 🟡 Em parte: **Meu perfil** mostra os dados, e a API troca a própria senha e apaga a própria conta. **Faltam as telas dessas duas ações e a política de retenção** |
 
 Riscos que continuam abertos ou são limitações aceitas:
 
