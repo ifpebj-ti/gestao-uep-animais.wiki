@@ -13,20 +13,20 @@ Esta página descreve como o SISGEP é testado: o que cada camada cobre, quais f
 
 | Nível | Camada | Ferramenta | Quantidade | O que prova |
 |---|---|---|---|---|
-| Unitário | Backend (Node.js) | `node --test` | 103 testes em 21 arquivos | Validadores, políticas de permissão (RBAC), JWT, algoritmo de compras, alertas de estoque, geração de documentos, tratamento de erros |
-| Integração | Backend + PostgreSQL | `node --test` com banco real | 26 testes em 6 suítes | Rotas HTTP de ponta a ponta: autenticação, UEPs e animais, estoque e compras, relatórios e documentos, atividades, redefinição de senha |
-| Unitário | Serviço de dados (Python) | `pytest` + `pytest-cov` | 1 teste | Rotina de processamento tabular |
-| Interface (E2E) | Frontend | Playwright + Chromium | 38 testes em 4 arquivos | Login, sessão, calendário, animais, insumos, equipe, recuperação de senha, layout no celular |
-| Acessibilidade | Frontend | axe-core (dentro do Playwright) | incluído nos 38 | Regras WCAG 2.1 A/AA nas telas principais |
+| Unitário | Backend (Node.js) | `node --test` | cerca de 166 testes em 32 arquivos | Validadores, políticas de permissão (RBAC), JWT e renovação da sessão, cookie de sessão, limite de tentativas, política de senha, algoritmo de compras, alertas de estoque, PDF sem conteúdo ativo, geração de documentos, tratamento de erros |
+| Integração | Backend + PostgreSQL | `node --test` com banco real | cerca de 129 testes em 35 suítes | Rotas HTTP de ponta a ponta: autenticação, sessão revogável, UEPs (com exclusão lógica) e animais, estoque e compras, relatórios e documentos, atividades, recuperação e troca de senha, auditoria (inclusive a transacional), comandos de operação da VM (`conta-diretoria.js`, `redefinir-senha.js`) |
+| Unitário | Serviço de dados (Python) | `pytest` + `pytest-cov` | 3 testes | `GET /health` e a subida do serviço (o escopo é só saúde, ADR 0019) |
+| Interface (E2E) | Frontend | Playwright + Chromium | cerca de 63 testes em 6 arquivos | Login, sessão, calendário, animais, insumos, documentos, equipe, acessos, relatórios, recuperação de senha, rotas por endereço, layout no celular, e defesas do navegador (CSP, escape de HTML, cookie HttpOnly, botão do Google isolado) |
+| Acessibilidade | Frontend | axe-core (dentro do Playwright) | incluído nos 63 | Regras WCAG 2.1 A/AA nas telas principais |
 | Carga | API em produção | k6 | fumaça + 3 cenários (100, 1.000 e 10.000 requisições) | Latência p95 abaixo de 800 ms e menos de 1% de falhas |
 
 ## 3. Metas de cobertura
 
 | Componente | Mínimo exigido | Medido | Onde é verificado |
 |---|---|---|---|
-| Backend | 70% de linhas, instruções e funções; 60% de branches | acima de 97% de instruções na última medição | `backend/.c8rc.json`, job `migrate` |
-| Serviço de dados | 70% | 77,78% na última medição | `--cov-fail-under=70`, job `test` |
-| Frontend (`js/script.js`) | 55% de linhas | cerca de 63% | job `test-frontend` |
+| Backend | 90% de linhas, instruções e funções; 85% de branches | cerca de 98,5% de linhas e 94% de branches na última medição | `backend/.c8rc.json`, job `migrate` |
+| Serviço de dados | 90% | 100% (mede a saúde e a subida, não regra de negócio; ADR 0019) | `--cov-fail-under=90`, job `test` |
+| Frontend (`js/script.js`) | 70% de linhas | cerca de 78% | `COBERTURA_MINIMA` em `tests/global-teardown.js`, job `test-frontend` |
 
 Os relatórios ficam como artefatos de cada execução da esteira (`cobertura-backend` e `cobertura-frontend`). O backend também publica badges de cobertura no README.
 
@@ -50,6 +50,8 @@ Os testes ficam em `frontend/tests/` e usam Playwright com Chromium. A API é **
 | `calendario.spec.js` | agenda por mês: listar, criar, editar, remover, permissões, filtros, virada de ano, erros, foco do teclado |
 | `acessibilidade.spec.js` | auditoria axe-core de calendário, janela de atividade, login, esqueci minha senha e confirmação de exclusão |
 | `fluxos.spec.js` | recarregar sem perder a sessão, botão Voltar, token vencido, Meu perfil, Configurações, confirmação de exclusão, editar e excluir animal e insumo, equipe, esqueci minha senha, layout em 375 px |
+| `telas.spec.js` | cadastrar animal, movimentar estoque, enviar documento (só PDF), novo integrante, acesso de Professor, baixar relatório, rotas com nome de método herdado (`#/constructor`) |
+| `seguranca.spec.js` | escape de HTML na saída (XSS armazenado), CSP sem `unsafe-inline`, `data-click` só com ações da lista, token fora do `localStorage`, botão do Google no iframe, fontes do próprio site, HTML publicado sem comentários internos |
 
 Os testes de celular usam o mesmo código com a janela em 375 px e conferem, por exemplo, que a página não passa da largura da tela e que os botões têm tamanho de toque suficiente.
 
@@ -60,8 +62,9 @@ Os testes de celular usam o mesmo código com a janela em 375 px e conferem, por
 | Análise estática (SAST) | Semgrep, regras de JavaScript, Python e segredos, em `backend/src` e `data/scripts` | PRs e `main` (`ci.yml`) | Sim, para achados de severidade ERROR |
 | Dependências vulneráveis | `npm audit` (backend e frontend, só produção), `pip-audit`, `dependency-review-action` | PRs, `main` e toda segunda-feira (`security.yml`) | Sim, a partir de severidade alta |
 | Segredos no histórico | Gitleaks, sobre todo o histórico do Git | `security.yml` | Sim, se achar segredo; relatório publicado como artefato |
-| Teste dinâmico (DAST) | OWASP ZAP baseline, passivo, no frontend e na API, com o sistema no `docker compose` | `security.yml` | Não: só gera relatório, publicado como artefato `zap-report` |
-| Vulnerabilidades na imagem | Trivy: CRITICAL e HIGH com correção disponível | `cd.yml`, antes de publicar | Sim |
+| Teste dinâmico (DAST) | OWASP ZAP baseline, passivo, no frontend e na API, com o sistema no `docker compose` | `security.yml` | Sim, para risco alto ou alerta novo; as regras analisadas ficam em `.zap/rules.tsv` e o relatório vai como artefato |
+| Vulnerabilidades na imagem | Trivy: CRITICAL e HIGH com correção disponível | `ci.yml` (job `docker`, em PR) e `cd.yml`, antes de publicar | Sim |
+| Análise semântica do código | CodeQL, configuração padrão do GitHub: JavaScript, Python e os workflows | todo push e PR | Os alertas aparecem no PR e em **Security → Code scanning** |
 
 ### 4.5 Carga
 
@@ -88,6 +91,7 @@ Resultado de 07/12/2026, com o limite padrão de 600 requisições por IP por mi
 flowchart LR
     PR["Pull Request"] --> L["lint"]
     PR --> S["SAST (Semgrep)"]
+    PR --> CQ["CodeQL"]
     L --> B["build"]
     B --> T["testes unitários<br/>backend + dados"]
     B --> TF["testes do frontend<br/>Playwright"]
@@ -97,11 +101,13 @@ flowchart LR
     D --> OK["revisão e merge"]
     TF --> OK
     SEC --> OK
+    CQ --> OK
 ```
 
 - Falhou lint, build, qualquer teste ou o mínimo de cobertura: o PR não pode ser integrado.
 - A branch `main` é protegida: o merge exige PR aprovado por outra pessoa da equipe.
 - O CD só publica imagens depois de passar pelo Trivy.
+- O CI roda com permissões mínimas: o `GITHUB_TOKEN` só lê o código, e cada job que precisa de mais declara no próprio bloco.
 
 ## 6. Como rodar localmente
 
@@ -113,7 +119,7 @@ cd backend && npm install && npm test
 cd backend && DB_HOST=localhost npm run test:coverage
 
 # Serviço de dados
-cd data && pip install -r requirements-dev.txt && pytest test/ --cov=scripts
+cd data && pip install -r requirements-dev.txt && pytest test/ --cov=scripts --cov-fail-under=90
 
 # Frontend
 cd frontend && npm install && npx playwright install chromium
@@ -125,6 +131,6 @@ Detalhes de como escrever um teste novo de interface estão em `frontend/tests/R
 ## 7. Limites conhecidos e próximos passos
 
 - Os testes de interface usam dados simulados, então não provam que o backend real responde do jeito esperado. Essa garantia vem dos testes de integração do backend. Um teste de ponta a ponta com o sistema inteiro no `docker compose` é o próximo passo natural.
-- O serviço de dados tem apenas 1 teste; ampliar os casos é prioridade se ele ganhar mais responsabilidades (ver ADR 0003).
+- O serviço de dados só tem a rota de saúde, e os 3 testes cobrem isso. Rota nova só entra com testes de sucesso, de erro de entrada e de banco indisponível (ADR 0019).
 - O teste de carga não roda na esteira. Rodá-lo em horário agendado contra um ambiente de homologação evitaria sobrecarregar a VM de produção.
-- A meta do frontend (55%) está abaixo da do backend (70%). Subir gradualmente conforme novos fluxos ganharem teste.
+- A meta do frontend (70%) está abaixo da do backend (90%), porque as telas raras de erro custam caro de simular. Subir conforme novos fluxos ganharem teste.
