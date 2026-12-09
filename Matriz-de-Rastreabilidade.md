@@ -23,24 +23,37 @@ Esta matriz liga cada item do Backlog à cadeia **Issue → PR → Testes → Pi
 | Workflow | Job | O que valida |
 |---|---|---|
 | **CI** (`ci.yml`) | `lint` | ESLint (backend), flake8 (data), HTMLHint e Stylelint (frontend) |
-| | `sast` | **Semgrep** bloqueante (achados ERROR) no backend e no serviço de dados |
+| | `sast` | **Semgrep** bloqueante (achados ERROR) no backend, no serviço de dados e no frontend (`frontend/src`) |
 | | `build` | Sintaxe de todos os módulos do backend e compilação do serviço de dados |
-| | `test` | Testes unitários do backend e `pytest` do serviço de dados (cobertura mínima de 70%) |
-| | `test-frontend` | **Playwright** com a API simulada; cobertura mínima de 55% de linhas do `script.js` |
+| | `test` | Testes unitários do backend e `pytest` do serviço de dados (cobertura mínima de 90%) |
+| | `test-frontend` | **Playwright** com a API simulada; cobertura mínima de 70% de linhas do `script.js`; publica o artefato `cobertura-frontend` |
 | | `migrate` | Migrações contra Postgres (duas vezes, para checar idempotência), **smoke test** da API (`backend/scripts/smoke.js`) e **testes de integração com cobertura mínima de 90%** (c8); publica o artefato `cobertura-backend` |
 | | `docker` | Em PR: build multiplataforma (amd64 e arm64), **Trivy** (bloqueia CRITICAL e HIGH com correção) |
 | | `badges-cobertura` | Na `main`: gera os badges de cobertura de linhas e de branches |
 | **Security** (`security.yml`) | `sca` | `npm audit` (backend e frontend) e `pip-audit` (data) |
 | | `dependency-review` | Em PR: bloqueia dependência nova com vulnerabilidade alta |
 | | `secrets` | **Gitleaks** no histórico completo do Git |
-| | `dast` | **OWASP ZAP** baseline no frontend e na API |
+| | `dast` | **OWASP ZAP** baseline no frontend e na API; reprova risco alto e alerta novo (regras em `.zap/rules.tsv`) |
 | **PR** (`pr.yml`) | `vinculo-issue` | Exige `Closes #N` no corpo do PR |
-| **CD** (`cd.yml`) | `publicar` | Build e publicação das imagens no GHCR (amd64 e arm64), com Trivy |
+| **CodeQL** (configuração padrão do GitHub) | `analyze` | Análise de segurança do JavaScript, do Python e dos workflows em cada PR e push na `main` |
+| **CD** (`cd.yml`) | `publicar` | Build e publicação das imagens no GHCR (amd64 e arm64), com Trivy, SBOM e attestation assinada |
 | | `release` | Cria tag, Release e imagens versionadas a cada merge na `main` |
  
 Legenda de status: ✅ entregue e coberto · ⚠️ entregue com ressalva (ver coluna Observação) · ⏳ pendente ou em revisão · ❌ sem implementação encontrada.
  
-**Resumo dos testes na `main`:** backend com 137 casos unitários e 100 de integração (c8: 90% de linhas, statements e funções, 85% de branches); frontend com 38 casos Playwright (gate de 55%); serviço de dados com `pytest` (gate de 70%).
+**Resumo dos testes na `main`:** backend com 137 casos unitários e 100 de integração (c8: 90% de linhas, statements e funções, 85% de branches); frontend com 62 casos Playwright (gate de 70%); serviço de dados com `pytest` (gate de 90%).
+
+### Cobertura por componente
+
+Medida em 08/12/2026. Os relatórios completos ficam como artefatos de cada execução do [CI na `main`](https://github.com/ifpebj-ti/gestao-uep-animais/actions/workflows/ci.yml?query=branch%3Amain); os badges do README mostram a cobertura atual do backend.
+
+| Componente | Ferramenta | Gate no CI | Linhas | Branches | Funções | Relatório |
+|---|---|---|---|---|---|---|
+| Backend (API) | c8, testes unitários e de integração | 90% (branches 85%) | 97,5% | 93,4% | 98,8% | artefato `cobertura-backend` (job `migrate`) e [badges do README](https://github.com/ifpebj-ti/gestao-uep-animais#readme) |
+| Frontend (`js/script.js`) | Playwright + cobertura V8 (monocart) | 70% de linhas | 78,3% | 56,6% | 70,5% | artefato `cobertura-frontend` (job `test-frontend`, abrir `coverage/index.html`) |
+| Serviço de dados | pytest-cov | 90% | 100% | — | — | log do job `test` (`--cov-report=term-missing`) |
+
+Os fluxos críticos do frontend cobertos por teste: login e sessão, setores e navegação, rebanho (cadastrar, editar e excluir animal), estoque (cadastrar, editar e movimentar insumo), calendário, Minha Equipe, recuperação de senha, envio de documentos, controle de acesso, relatórios, segurança (CSP, cookie HttpOnly, botão do Google) e acessibilidade.
  
 ---
  
@@ -173,7 +186,7 @@ Entregas de **01/10/2026 em diante** (Sprints 10 a 18, Marco 2, com entrega fina
 | #259 | SAST com Semgrep bloqueante no CI | #133 | Job `sast` | `sast` | — | ✅ | Semgrep em versão fixa; bloqueia o merge em achados ERROR. Issue criada em retrospecto em 02/12 |
 | #260 | Cache do buildx e origem da base do Trivy | #162 | Job `docker` | `docker` | — | ✅ | `cache-to` só no push e base do Trivy vinda do GHCR, autenticada. Issue criada em retrospecto em 02/12 |
 | #245 | Maintainability e Reliability acima de Good no GitHub Code Quality | #316 | n/a | `CodeQL - Code Quality` | Fig. 13 | ✅ | As duas notas em **Excellent**, com 0 achados, em 07/12/2026, depois de corrigir os dois últimos apontamentos do CodeQL (condicional inútil em `script.js` e função sem uso em `fluxos.spec.js`, #315) |
-| #246 🔓 | Cobertura mínima de 70% nos componentes e fluxos críticos | #204, #211 | backend 90%, dados 70%, frontend 55% | `test`, `migrate`, `test-frontend` | — | ⏳ | Backend e serviço de dados cumprem; falta elevar o gate do frontend de 55% para 70% |
+| #246 | Cobertura mínima de 70% nos componentes e fluxos críticos | #204, #211 | backend 90%, dados 90%, frontend 70% | `test`, `migrate`, `test-frontend` | — | ✅ | Gates elevados em 08/12: frontend de 55% para 70% (78,3% medido, com testes de animal, movimentação, documentos, acessos e relatórios) e serviço de dados de 70% para 90% (100%). Cobertura por componente na seção 1 |
 | #248 🔓 | Plataforma de gerenciamento de contêineres | — | n/a | n/a | — | ⏳ | Não iniciada; VM de 1 GB exige opção leve |
 | #249 🔓 | Preparar o ambiente de produção para a demonstração | — | k6 e smoke contra produção | `docker` | — | ⏳ | Popular o banco, fazer backup, rotacionar o `JWT_SECRET` (#182) e publicar a release `v0.5.0` |
  
