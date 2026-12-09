@@ -16,11 +16,13 @@ Cada pessoa entra com o seu próprio perfil, e o perfil define quais telas apare
 2. Informe **E-mail** e **Senha** e clique em **Entrar**.
 3. Se o seu e-mail é institucional, também é possível usar o botão **Entrar com Google**. Contas novas criadas assim ficam **Pendentes** até a Diretoria aprovar.
 4. Escolha o setor (UEP) na tela **Selecione o setor**. Quem tem acesso a uma única UEP entra direto nela.
-Sua sessão dura 8 horas; depois disso o sistema pede o login novamente. Para sair, use o menu com o seu nome e clique em **Sair da conta**.
+Enquanto você usa o sistema, a sessão se renova sozinha, até 12 horas desde o login. Se ficar 2 horas sem usar, ou passadas as 12 horas, o sistema pede o login novamente. Para sair, use o menu com o seu nome e clique em **Sair da conta**.
  
 ### Primeiro acesso
  
-Alunos, técnicos e estagiários podem clicar em **Cadastre-se**, preencher nome, perfil, e-mail e senha (mínimo de 6 caracteres) e confirmar a senha. Professores e Diretoria **não** se cadastram sozinhos: o acesso é concedido na tela Controle de Acesso (Diretoria) e, para a equipe, na tela Minha Equipe (Professor). Professores usam e-mail institucional (@ifpe.edu.br).
+Ninguém cria a própria conta: o cadastro público foi desligado. Alunos, técnicos e estagiários são cadastrados pelo professor na tela **Minha Equipe**; professores recebem o acesso da Diretoria na tela **Controle de Acesso**, e usam e-mail institucional (@ifpe.edu.br). As contas da Diretoria são criadas pela equipe de infraestrutura no servidor.
+
+A senha precisa ter de 8 a 72 caracteres, com letras e números, e não pode ser uma senha comum nem o próprio e-mail. Depois de 5 tentativas erradas, a conta fica bloqueada por 15 minutos.
  
 > **Importante:** quem ainda não foi vinculado a uma UEP vê a mensagem de acesso negado nas telas do setor. Peça ao seu professor (equipe) ou à Diretoria (professores) para liberar a UEP.
  
@@ -234,7 +236,8 @@ A maior parte dos avisos do sistema aponta diretamente o campo ou a permissão q
 | Conta "Pendente" ou "aguardando aprovação" | Conta criada com Google ainda não aprovada | Peça à Diretoria para aprovar em Controle de Acesso |
 | Acesso negado a uma UEP | Você não está vinculado a esse setor | Professor: peça à Diretoria. Técnico, estagiário e aluno: peça ao seu professor |
 | Permissão insuficiente | O seu perfil só consulta aquela operação | Peça a um professor ou técnico da UEP para registrar |
-| Sessão expirada, volta ao login | A sessão de 8 horas terminou | Entre novamente |
+| Sessão expirada, volta ao login | Passaram 2 horas sem uso ou 12 horas desde o login, ou a sua senha foi trocada | Entre novamente |
+| "Muitas tentativas" no login | 5 senhas erradas seguidas na mesma conta | Espere o tempo indicado na mensagem (15 minutos no primeiro bloqueio) |
 | Brinco, corte australiano ou SISBOV já existe | Identificador duplicado | Confira se o animal já está cadastrado ou corrija o número |
 | Data inválida | Data futura em nascimento ou movimentação | Informe a data real |
 | Arquivo recusado no envio | Não é PDF, está corrompido ou passa de 10 MB | Gere o PDF novamente ou reduza o tamanho |
@@ -242,7 +245,7 @@ A maior parte dos avisos do sistema aponta diretamente o campo ou a permissão q
  
 ### Perguntas rápidas
  
-**Esqueci minha senha. O que fazer?** Peça ao professor (equipe) ou à Diretoria (professores) para redefinir o acesso.
+**Esqueci minha senha. O que fazer?** Peça ao professor (equipe) ou à Diretoria (professores) para redefinir o acesso. O link **Esqueci minha senha** da tela de login só funciona quando o envio de e-mail está configurado no servidor; hoje ele ainda não está em produção.
  
 **Por que o saldo do estoque não aceita edição direta?** Para manter o histórico confiável: o saldo sempre resulta de entradas e saídas registradas.
  
