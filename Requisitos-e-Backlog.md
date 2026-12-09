@@ -224,7 +224,7 @@ São correções geradas pela auditoria cruzada de segurança, todas abertas. `p
 | **Segurança: código e dependências** | Análise estática, auditoria de dependências e de imagens a cada PR | Semgrep, `npm audit`/`pip-audit`, Trivy (CRITICAL e HIGH com correção) |
 | **Segurança: aplicação em execução** | Varredura dinâmica do frontend e da API | OWASP ZAP baseline e coleção Bruno em `docs/seguranca`. Achados: XSS armazenado (#169), CSP e SRI (#170), cabeçalhos no Caddy (#177) |
 | **Privacidade (LGPD)** | Minimização de dados e cadastro restrito ao domínio institucional | Modelagem de Ameaças (LINDDUN) e Guia de Segurança e Privacidade; aprovação do cadastro em #164 |
-| **Qualidade** | Cobertura mínima de 70% (linhas, statements e funções) no backend e no serviço de dados | Gate no CI (c8 e pytest-cov); frontend sem testes (#173) |
+| **Qualidade** | Cobertura mínima: 90% no backend (85% de branches), 90% no serviço de dados e 70% de linhas no frontend (#246) | Gate no CI (c8, pytest-cov e Playwright com monocart) |
 | **Desempenho** | Teste de carga básico sem falhas | k6: 10 VUs por 80 s, 0% de falhas, p95 de 142 ms |
 | **Portabilidade** | Imagens para amd64 e arm64, executáveis com Docker Compose | Build multiplataforma no CI; imagens no GHCR |
 | **Implantação** | Deploy reproduzível, com HTTPS e portas diretas fechadas | Compose de produção, Caddy e Let's Encrypt; remoção da publicação das portas no host em #179 |
@@ -251,7 +251,7 @@ Cada issue carrega seus critérios de aceite no formato **Dado / Quando / Então
  
 1. há uma issue com critérios de aceite e um PR com `Closes #N`;
 2. o CI está verde (lint, SAST, build, testes, migrations, scan de imagem);
-3. a cobertura mínima de 70% é mantida;
+3. a cobertura mínima de cada componente (90% backend, 90% dados, 70% frontend) é mantida;
 4. nenhum segredo foi adicionado e os scans de segurança passam;
 5. a documentação afetada foi atualizada e o PR foi revisado por outro membro;
 6. a story aparece na Matriz de Rastreabilidade com testes e release.
