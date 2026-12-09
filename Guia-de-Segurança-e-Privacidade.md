@@ -241,7 +241,6 @@ Riscos que continuam abertos ou são limitações aceitas:
 | 12 | Sem segundo fator (MFA), nem para a Diretoria | Média | Avaliar TOTP para a Diretoria |
 | 13 | SMTP não configurado em produção: "Esqueci minha senha" responde 503 | Média | Usar uma conta de e-mail institucional quando o IFPE liberar; até lá, a senha é redefinida pelo gestor ou pelo `redefinir-senha.js` na VM |
 | 14 | Política formal de retenção de dados e de logs | Média | Definir com o DPO do IFPE |
-| 15 | Banco sem criptografia em repouso na VM (só o backup é criptografado) | Baixa | Avaliar a criptografia do volume de bloco da Oracle |
 
 ---
 
