@@ -53,7 +53,7 @@ Medida em 08/12/2026. Os relatórios completos ficam como artefatos de cada exec
 |---|---|---|---|---|---|---|
 | Backend (API) | c8, testes unitários e de integração | 90% (branches 85%) | 97,5% | 93,4% | 98,8% | artefato `cobertura-backend` (job `migrate`) e [badges do README](https://github.com/ifpebj-ti/gestao-uep-animais#readme) |
 | Frontend (`js/script.js`) | Playwright + cobertura V8 (monocart) | 70% de linhas | 78,3% | 56,6% | 70,5% | artefato `cobertura-frontend` (job `test-frontend`, abrir `coverage/index.html`) |
-| Serviço de dados | pytest-cov | 90% | 100% | — | — | log do job `test` (`--cov-report=term-missing`) |
+| Serviço de dados (só `/health`, ADR 0019) | pytest-cov | 90% | 100% | — | — | log do job `test` (`--cov-report=term-missing`) |
 
 Os fluxos críticos do frontend cobertos por teste: login e sessão, setores e navegação, rebanho (cadastrar, editar e excluir animal), estoque (cadastrar, editar e movimentar insumo), calendário, Minha Equipe, recuperação de senha, envio de documentos, controle de acesso, relatórios, segurança (CSP, cookie HttpOnly, botão do Google) e acessibilidade.
  
@@ -249,7 +249,7 @@ O estado das issues e a coluna **Status** refletem o GitHub e o código da `main
 | #165 | Perfis somente leitura não criam atividades | #224 | `atividadesAutoria.int` (2) | ✅ |
 | #166 | Reduzir validade do token e encerrar a sessão no servidor | #216, #293 | `sessao.int` (3), `jwt` (7) | ✅ Sessão revogável, `POST /api/auth/logout` e sessão de 2 h renovada enquanto está em uso (#293) |
 | #167 | Rejeitar HTML em campos de texto livre | #236 | `htmlArmazenado.int` (2), `validacao` (4) | ✅ |
-| #168 🔓 | Testes para o serviço de dados (Flask) | #246 | `data/test/test_app.py` (3 testes, 100% de cobertura) | ⏳ O serviço só tem `/health`; falta registrar a decisão de escopo em ADR |
+| #168 | Testes para o serviço de dados (Flask) | #246, ADR 0019 | `data/test/test_app.py` (3 testes, 100% de cobertura) | ✅ Escopo registrado no ADR 0019: o serviço fica só com `/health`, o gate de 90% declara que mede a saúde e a subida, e rota nova só entra com testes de sucesso, erro de entrada e banco indisponível |
  
 ### Frontend
  
@@ -403,7 +403,7 @@ As 13 páginas da Wiki do repositório, na ordem em que foram produzidas.
 Situação em 08/12/2026.
 
 - **Bugs críticos (#247):** nenhum aberto. Verificação feita com `gh issue list --state open --label bug` e `gh issue list --state open --label prioridade-1`, que não retornam nenhuma issue; as 22 issues `bug` e as 4 `prioridade-1` do projeto estão fechadas.
-- **Serviço de dados (#168):** só tem a rota `/health`; falta registrar em ADR a decisão de escopo.
+- **Serviço de dados:** só tem a rota `/health`, por decisão registrada no ADR 0019 (#168); a cobertura de 100% dele não mede regra de negócio.
 - **Testes do frontend (#173):** falta o critério de testes unitários (Vitest e jsdom) para o `escaparHtml`.
 - **Notas fiscais (#42):** o envio de PDF está em produção, mas o vínculo da nota a uma compra ou entrada de animal não foi comprovado.
 - **Processo (#184):** falta a Sprint 17 como campo `Iteration` no GitHub Projects, a automação que move o card para `Done` e a issue de retrospectiva.
