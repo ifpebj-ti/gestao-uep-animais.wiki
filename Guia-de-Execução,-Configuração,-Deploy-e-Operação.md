@@ -11,7 +11,7 @@ Este guia descreve como executar, configurar, implantar e operar o sistema com *
 | Serviço | Tecnologia | Porta no container | Porta no host | Imagem no GHCR |
 |---|---|---|---|---|
 | `frontend` | HTML/CSS/JS servido por Nginx | 80 | `8080` | `ghcr.io/ifpebj-ti/gestao-uep-animais/frontend` |
-| `backend` | Node.js 20 (Express) | 3000 | `3000` | `ghcr.io/ifpebj-ti/gestao-uep-animais/backend` |
+| `backend` | Node.js 25 (Express) | 3000 | `3000` | `ghcr.io/ifpebj-ti/gestao-uep-animais/backend` |
 | `data` | Python 3.12 (Flask) | 5000 | `5000` | `ghcr.io/ifpebj-ti/gestao-uep-animais/data` |
 | `db` | PostgreSQL 16 (Alpine) | 5432 | `5432` | imagem oficial `postgres:16-alpine` |
 
@@ -31,7 +31,7 @@ Este guia descreve como executar, configurar, implantar e operar o sistema com *
 - [Docker](https://www.docker.com/products/docker-desktop) com Compose v2 (`docker compose version`).
 - Git.
 - Windows: WSL2 habilitado e **Docker Desktop aberto** antes de rodar qualquer comando `docker`.
-- Opcional, só para rodar lint e testes fora do Docker: Node.js 20 e Python 3.12.
+- Opcional, só para rodar lint e testes fora do Docker: Node.js 22 ou mais novo (o CI usa o 22; as imagens, o 25) e Python 3.12.
 
 ### Produção (VM em nuvem)
 
@@ -75,10 +75,22 @@ gestao-uep-animais/
 | `GOOGLE_CLIENT_ID` | frontend, backend | Client ID do login com Google (sem Client Secret). Vazio desabilita o botão; e-mail/senha continua funcionando | vazio |
 | `DATA_SERVICE_PORT` | data | Porta do serviço de dados | `5000` |
 | `JWT_SECRET` | backend | Segredo de assinatura dos tokens JWT | `troque-este-segredo-em-producao` |
-| `JWT_EXPIRES_IN` | backend | Validade do token | `8h` |
+| `JWT_EXPIRES_IN` | backend | Validade do token; com metade vencida, a API manda um novo (ADR 0012) | `2h` |
+| `SESSAO_MAXIMA_HORAS` | backend | Teto da sessão desde o login, mesmo com renovação | `12` |
+| `CORS_ORIGINS` | backend | Origens do frontend aceitas pela API, separadas por vírgula (obrigatória em produção) | `http://localhost:8080` |
+| `TRUST_PROXY` | backend | Quantos proxies há na frente da API, para ler o IP real no limite de tentativas | `1` em produção |
+| `LOGIN_MAX_FALHAS_CONTA` / `LOGIN_MAX_FALHAS_IP` | backend | Falhas de login em 15 min que bloqueiam a conta / o IP | `5` / `20` |
+| `LIMITE_GLOBAL_MAXIMO` | backend | Requisições por IP por minuto (só se muda para o teste de carga) | `600` |
+| `EXPORTACOES_POR_MINUTO`, `UPLOADS_POR_HORA`, `DOCUMENTOS_COTA_MB` | backend | Relatórios por minuto, envios de PDF por hora e cota de documentos por conta | `10`, `30`, `200` |
+| `APP_URL` | backend | Endereço do site, usado no link de recuperação de senha | vazio |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | backend | Envio de e-mail (recuperação de senha e avisos à Diretoria). Sem eles, "Esqueci minha senha" responde 503 | vazio (porta `587`) |
 | `SEED_DEMO_USERS` | backend | `false` pula a criação das contas de demonstração | `true` |
 | `SEED_<PERFIL>_EMAIL` / `SEED_<PERFIL>_PASSWORD` | backend | E-mail e senha da conta semente de cada perfil (`ADMIN`, `PROFESSOR`, `TECNICO`, `ESTAGIARIO`, `ALUNO`) | ver seção 8 |
-| `NODE_ENV` | backend | `production` muda o log HTTP para o formato `combined` | não definido |
+| `NODE_ENV` | backend | `production` liga o cookie `Secure` com prefixo `__Host-`, o HSTS, as conferências de segredo e de senha padrão, e o log HTTP no formato `combined` | não definido |
+| `APP_DOMAIN` | caddy | Domínio do site; a API fica em `api.` e o Portainer em `painel.` | — |
+| `COMPOSE_FILE` | compose | Arquivos do compose usados na VM (produção, proxy e, se ligados, observabilidade e gerenciamento) | `docker-compose.prod.yml:docker-compose.proxy.yml` |
+| `BACKUP_REMOTO` | `scripts/backup-db.sh` | Remoto do rclone para a cópia criptografada no Object Storage (ADR 0014) | vazio (só backup local) |
+| `GRAFANA_CLOUD_OTLP_ENDPOINT`, `GRAFANA_CLOUD_INSTANCE_ID`, `GRAFANA_CLOUD_API_TOKEN` | alloy | Destino e credenciais do Grafana Cloud (ADR 0017); ficam só no `.env` da VM | vazio |
 
 ### 4.2 Como configurar
 
@@ -257,6 +269,8 @@ Os valores podem ser trocados por `SEED_<PERFIL>_EMAIL` e `SEED_<PERFIL>_PASSWOR
 
 **Em ambiente real:** defina senhas fortes nas variáveis `SEED_*_PASSWORD` **antes da primeira subida**. A senha só é aplicada quando a conta é criada; mudar a variável depois **não** altera contas existentes.
 
+**Em produção (`NODE_ENV=production`)**, o login com a senha padrão pública é recusado, e a migração **para com erro** se alguma conta semente ainda tiver essa senha, listando as contas. Para corrigir, na VM, na pasta do projeto: `docker compose run --rm backend node src/db/redefinir-senha.js <email>` (ADR 0020).
+
 ---
 
 ## 9. Verificando se o sistema está funcionando
@@ -276,7 +290,7 @@ cd backend
 API_BASE=http://localhost:3000/api npm run smoke
 ```
 
-O smoke test faz login com `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` (padrão `admin@ifpe.edu.br` / `admin123`). Se você trocou a senha do admin, exporte as duas variáveis antes de rodar.
+O smoke test faz login com `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` (padrão de desenvolvimento `admin@ifpe.edu.br` / `admin123`). Se você trocou a senha do admin, exporte as duas variáveis antes de rodar. Em produção a senha padrão é recusada, então o smoke test só roda lá com a senha real exportada.
 
 ---
 
