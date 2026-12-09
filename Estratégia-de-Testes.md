@@ -26,7 +26,7 @@ Esta página descreve como o SISGEP é testado: o que cada camada cobre, quais f
 |---|---|---|---|
 | Backend | 90% de linhas, instruções e funções; 85% de branches | cerca de 98,5% de linhas e 94% de branches na última medição | `backend/.c8rc.json`, job `migrate` |
 | Serviço de dados | 90% | 100% (mede a saúde e a subida, não regra de negócio; ADR 0019) | `--cov-fail-under=90`, job `test` |
-| Frontend (`js/script.js`) | 70% de linhas | cerca de 78% | `COBERTURA_MINIMA` em `tests/global-teardown.js`, job `test-frontend` |
+| Frontend (`js/script.js`) | 70% de linhas | cerca de 78% | `COBERTURA_MINIMA` em `tests/apoio/global-teardown.js`, job `test-frontend` |
 
 Os relatórios ficam como artefatos de cada execução da esteira (`cobertura-backend` e `cobertura-frontend`). O backend também publica badges de cobertura no README.
 
