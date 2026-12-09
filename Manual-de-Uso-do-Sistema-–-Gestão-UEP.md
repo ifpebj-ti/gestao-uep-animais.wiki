@@ -13,8 +13,8 @@ Cada pessoa entra com o seu próprio perfil, e o perfil define quais telas apare
 ### Entrar
  
 1. Abra o endereço do SISGEP no navegador.
-2. Informe **E-mail** e **Senha** e clique em **Entrar**.
-3. Se o seu e-mail é institucional, também é possível usar o botão **Entrar com Google**. Contas novas criadas assim ficam **Pendentes** até a Diretoria aprovar.
+2. **Com a conta Google do IFPE** (@ifpe.edu.br ou @discente.ifpe.edu.br): clique em **Continuar com o Google**, o botão em destaque, e escolha a conta. Contas novas criadas assim ficam **Pendentes** até a Diretoria aprovar.
+3. **Com e-mail e senha** (por exemplo, as contas da Diretoria): clique em **Entrar com e-mail e senha**, logo abaixo, informe **E-mail** e **Senha** e clique em **Entrar**. Esse bloco já vem aberto se o Google estiver indisponível ou se você entrou por e-mail da última vez naquele navegador.
 4. Escolha o setor (UEP) na tela **Selecione o setor**. Quem tem acesso a uma única UEP entra direto nela.
 Enquanto você usa o sistema, a sessão se renova sozinha, até 12 horas desde o login. Se ficar 2 horas sem usar, ou passadas as 12 horas, o sistema pede o login novamente. Para sair, use o menu com o seu nome e clique em **Sair da conta**.
  
