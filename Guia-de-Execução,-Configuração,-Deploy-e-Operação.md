@@ -147,7 +147,7 @@ O PAT precisa do escopo `read:packages` ([criar aqui](https://github.com/setting
 
 ### 6.3 Tags de imagem publicadas pelo pipeline
 
-O job `docker` do `ci-cd.yml` publica no GHCR (só em `push`; PRs apenas constroem e escaneiam):
+O job `publicar` do `cd.yml` publica no GHCR a cada merge na `main` e a cada tag de versão; nos PRs, o job `docker` do `ci.yml` só constrói e escaneia:
 
 | Tag | Quando é gerada | Uso |
 |---|---|---|
@@ -203,6 +203,28 @@ O **Portainer CE** mostra os contêineres da VM com estado, logs e consumo, e re
 > **Evidência:** _inserir a captura da lista de contêineres no Portainer._
 
 ### 7.8 Atualizar para uma nova versão
+
+Cada merge na `main` gera imagens novas no GHCR com a tag `main` e uma versão (por exemplo, `0.5.27`, sem o "v"; ver 6.3). A VM usa a tag definida em `IMAGE_TAG` no `.env`, ou `main` se ela não estiver definida.
+
+1. **Espere o CD terminar.** Na aba **Actions**, o workflow **CD** da `main` precisa estar verde (uns 5 minutos depois do merge). Antes disso, a VM baixa a imagem anterior.
+2. **Atualize**, na VM, na pasta `~/gestao-uep-animais`:
+   ```bash
+   grep IMAGE_TAG .env        # vazio ou "main": segue; versão fixa: troque pela nova com nano .env
+   git pull                   # arquivos do compose e do Caddy
+   docker compose pull        # imagens novas
+   docker compose up -d       # recria só o que mudou; o backend roda a migração antes de subir
+   ```
+3. **Confira:**
+   ```bash
+   docker compose ps                     # backend, frontend, data e db como "healthy" (o backend leva uns 30 s)
+   docker compose logs backend --tail 15 # "Migrações concluídas com sucesso." e "Backend rodando na porta 3000"
+   ```
+   E, de fora da VM, `https://api.uepanimais.me/api/health` responde 200.
+4. **Se o backend não subir**, leia o log. Se ele listar "Conta(s) com a senha padrão de demonstração", veja a seção 14: a migração para de propósito até a senha ser trocada (ADR 0020).
+
+**Voltar para a versão anterior:** no `.env`, defina `IMAGE_TAG` com a versão anterior (aba **Releases**, sem o "v", por exemplo `IMAGE_TAG=0.5.26`) e rode `docker compose pull && docker compose up -d`. Uma versão cuja migração mudou a estrutura do banco pode não rodar com o banco novo; nesse caso, veja o rollback do banco (12.3). Para voltar a acompanhar a `main`, apague a linha `IMAGE_TAG` ou use `IMAGE_TAG=main`.
+
+> **Verificado em 09/12/2026:** atualização para a versão do PR #338 (auditoria transacional) com estes passos; os contêineres da aplicação ficaram `healthy` e a migração terminou sem encontrar conta com senha padrão.
 
 ---
 
