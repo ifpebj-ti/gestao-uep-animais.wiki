@@ -2,6 +2,8 @@
  
 **Projeto:** Gestão da UEP – Agropecuária (Animais) · **Repositório:** [ifpebj-ti/gestao-uep-animais](https://github.com/ifpebj-ti/gestao-uep-animais) · **Versão do documento:** 1.1 · **Data:** 30/11/2026
  
+> **Retrato de 30/11/2026.** As issues abertas depois disso (até a #343) e o estado de cada story ficam no GitHub Projects e na [Matriz de Rastreabilidade](Matriz-de-Rastreabilidade), atualizada em 08/12/2026.
+
 Este documento consolida os requisitos do sistema e o estado do Backlog, levantado a partir das **84 issues** do repositório (#22 a #189). O Backlog é mantido em **Issues** e organizado no **GitHub Projects** (link na seção 2). A ligação de cada story com PR, testes, pipeline e release está na [Matriz de Rastreabilidade](Matriz-de-Rastreabilidade).
  
 ## Resumo do Backlog

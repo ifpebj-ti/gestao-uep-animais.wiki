@@ -226,7 +226,7 @@ Entregas de **01/10/2026 em diante** (Sprints 10 a 18, Marco 2, com entrega fina
 | #141 | Branch protection na `main` | #238 (CODEOWNERS) | Ruleset `proteger-main` ativo | Settings → Rules | ✅ |
 | #142 | Registrar revisões técnicas cruzadas nos PRs | — | `CONTRIBUTING.md` e o ruleset `proteger-main` exigem a aprovação de outro integrante; revisões com comentários na timeline dos PRs | n/a | ✅ |
 | #143 | DoD no template de PR | #160 | `.github/PULL_REQUEST_TEMPLATE.md` | n/a | ✅ |
-| #144 | ADRs em `docs/adr/` | #153 | `docs/adr` com 9 ADRs | n/a | ✅ |
+| #144 | ADRs em `docs/adr/` | #153 | `docs/adr` com 9 ADRs na entrega; 20 hoje (0001 a 0020) | n/a | ✅ |
 | #145 | Diagrama de arquitetura em Mermaid no README | #160 | README | n/a | ✅ |
 | #146 | Revisão de Clean Code | #154 | Comentários e nomes do backend | `lint` | ✅ |
 | #147 | Acesso de leitura e contas de teste ao time auditor | #155, #215 | Seed de produção sem contas demo com senha padrão | n/a | ⚠️ |
@@ -380,7 +380,7 @@ A partir da `v0.4.1`, **cada merge na `main` gera tag, Release e imagens version
  
 ## 9. Documentação publicada na Wiki
  
-As 13 páginas da Wiki do repositório, na ordem em que foram produzidas.
+As 14 páginas da Wiki do repositório (fora a Home e o rodapé), na ordem em que foram produzidas.
  
 | Documento | Sprint | Unidade | Issue ou origem |
 |---|---|---|---|
@@ -394,6 +394,7 @@ As 13 páginas da Wiki do repositório, na ordem em que foram produzidas.
 | Manual de Uso do Sistema | 15 | 2 | #242 |
 | Pendências Unidade 1 | 16 | 2 | Relatório do professor; origem das issues #137 a #149 |
 | Matriz de Rastreabilidade (este documento) | 16 a 18 | 2 | #244 |
+| Relatório de Segurança | 17 | 2 | Avaliação de segurança de 30/11/2026 (CONS-01 a CONS-38), retrato daquela data |
 | Requisitos e Backlog | 18 | 2 | #140 |
 | Arquitetura de Software | 18 | 2 | #57 |
 | Estratégia de Testes | 18 | 2 | #241 |

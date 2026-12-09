@@ -1,5 +1,7 @@
 # Relatório Final Consolidado — Avaliação de Segurança: uep-animais (SISGEP / Gestão UEP Agropecuária — Animais)
 
+> **Retrato de 30/11/2026.** Este relatório descreve o sistema naquela data e não é atualizado. As correções dos achados CONS-01 a CONS-38 estão no [CHANGELOG](https://github.com/ifpebj-ti/gestao-uep-animais/blob/main/CHANGELOG.md) da versão 0.5.0 e nos ADRs 0006 a 0015; o estado atual dos controles e dos riscos está no [Guia de Segurança e Privacidade](Guia-de-Segurança-e-Privacidade).
+
 **Aplicação:** IFPE — Campus Belo Jardim, gestão de UEPs animais
 **Frontend:** `https://uepanimais.me` · **API:** `https://api.uepanimais.me` (prefixo `/api`)
 **Código analisado:** clone local autorizado `/home/elton/gestao-uep-animais`, commit `a297a5e` (PR #162)

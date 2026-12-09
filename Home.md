@@ -28,15 +28,18 @@ Abaixo estão organizados todos os artefatos técnicos, diagramas de arquitetura
 * [📐 Arquitetura de Dados (MER)](Arquitetura-de-Dados-(MER)): Esquema relacional do banco de dados PostgreSQL e decisões de acesso a dados.
 * [📋 Requisitos e Backlog](Requisitos-e-Backlog): Requisitos do sistema, organização do backlog em issues, épicos e prioridades.
 * [🔗 Matriz de Rastreabilidade](Matriz-de-Rastreabilidade): Ligação entre requisitos, issues e entregas.
+* [📘 Manual de Uso do Sistema](Manual-de-Uso-do-Sistema-–-Gestão-UEP): Como cada perfil usa o sistema, passo a passo, e problemas comuns.
 * [📊 Análise de Concorrência](Análise-de-Concorrência): Comparativo de mercado entre soluções zootécnicas existentes e os diferenciais pretendidos pelo sistema.
 
 ### 🛡️ Segurança da Informação e Privacidade
 * [🛡️ Modelagem de Ameaças](Modelagem-de-Ameaças): Decomposição do sistema com análise de riscos arquiteturais via **STRIDE** e avaliação de privacidade sob as diretrizes da **LGPD** via **LINDDUN**.
 * [🔒 Guia de Boas Práticas de Desenvolvimento Seguro](Guia-de-Boas-Práticas-de-Desenvolvimento-Seguro): Padrões de código seguro (OWASP SCP), prevenção contra injeções, proteção de credenciais e checklist pré-PR.
+* [🧾 Relatório de Segurança](Relatório-Segurança): Avaliação de segurança de 30/11/2026 (CONS-01 a CONS-38), retrato daquela data; as correções estão no CHANGELOG da versão 0.5.0.
 * [🛡️ Guia de Segurança e Privacidade](Guia-de-Segurança-e-Privacidade): O que o sistema faz hoje para proteger o acesso, os dados e a infraestrutura, quais dados pessoais são tratados e quais riscos ainda estão abertos.
 
 ### ⚙️ DevOps, Testes e Operação
 * [🧪 Estratégia de Testes](Estratégia-de-Testes): Pirâmide de testes, ferramentas, metas de cobertura, segurança na esteira e como rodar tudo localmente.
+* [📌 Pendências Unidade 1](Pendências-Unidade-1): Relatório do professor ao fim da Unidade 1 e a origem das issues #137 a #149.
 * [🚀 Guia de Execução, Configuração, Deploy e Operação](Guia-de-Execução,-Configuração,-Deploy-e-Operação): Manual para inicialização local via Docker Compose, variáveis de ambiente e deploy em nuvem com proxy reverso e SSL.
 
 ---
@@ -44,10 +47,11 @@ Abaixo estão organizados todos os artefatos técnicos, diagramas de arquitetura
 ## 🛠️ Stack Tecnológica
 
 * **Frontend:** Interface Web responsiva, HTML5, CSS3 estruturado e JavaScript nativo.
-* **Backend:** Node.js (Express), modularizado por domínios de negócio com arquitetura em camadas (Controllers, Services, Repositories).
+* **Backend:** Node.js 25 (Express), modularizado por domínios de negócio com arquitetura em camadas (Controllers, Services, Repositories).
 * **Banco de Dados:** PostgreSQL 16 com scripts de migração estruturados e integridade referencial estrita.
-* **Serviços de Dados:** Python 3.11 para rotinas de processamento tabular e cálculos zootécnicos.
-* **DevSecOps & Infraestrutura:** Docker, Docker Compose, GitHub Actions para CI/CD contínuo, análise de vulnerabilidades com Trivy e Dependabot.
+* **Serviço de Dados:** Python 3.12 + Flask, hoje só com a rota de saúde (`GET /health`, ADR 0019); os relatórios saem do backend.
+* **DevSecOps & Infraestrutura:** Docker, Docker Compose, GitHub Actions para CI/CD contínuo, VM Oracle com Caddy atrás da Cloudflare, análise com Semgrep, CodeQL, Trivy, Gitleaks, ZAP e Dependabot.
+* **Operação:** Grafana Cloud (métricas, logs e traces pelo agente Alloy), Portainer CE e backup diário criptografado fora da VM.
 
 ---
 

@@ -50,7 +50,7 @@ Este documento estabelece o conjunto de diretrizes de engenharia e práticas de 
 * Restringir tipos aceitos por whitelist de extensão e validação do MIME type real do conteúdo (não confiar só na extensão declarada).
 * Definir tamanho máximo de upload (ex: 5 MB) e rejeitar no backend, não só no frontend.
 * Armazenar arquivos fora da raiz pública servida diretamente, com nome randomizado/hash — nunca usar o nome original enviado pelo usuário.
-* Arquivos processados pelo serviço de dados em Python (relatórios, planilhas) devem ter estrutura/schema validado antes do processamento (ex: pandas só deve ler colunas esperadas).
+* Arquivos enviados ao sistema devem ter o tipo e a estrutura conferidos antes de gravar: hoje só entra PDF de verdade, sem conteúdo ativo (ADR 0015). Se o serviço de dados em Python ganhar rotas que leiam arquivos ou planilhas, vale a mesma regra, com testes de sucesso, erro de entrada e banco indisponível (ADR 0019).
 
 ### 2.5 Gestão de Segredos e Configurações
 **Riscos alvo:** vazamento de credenciais, exposição de senha de banco no GitHub, acesso não autorizado a contêineres.
@@ -67,7 +67,7 @@ Este documento estabelece o conjunto de diretrizes de engenharia e práticas de 
 * **Tratamento centralizado de exceções:** bloquear exibição de stack traces e detalhes de infraestrutura em produção — usar middleware central de erro (Express) para padronizar isso e evitar vazamento acidental por endpoint.
 * Mensagens de erro ao cliente são genéricas; detalhes técnicos completos vão só para o log interno. Códigos HTTP consistentes (400 validação, 401 não autenticado, 403 não autorizado, 404 não encontrado, 500 erro interno genérico).
 * **Logs de auditoria imutáveis:** registrar eventos críticos (exclusão de matrizes, aprovação de compras, descarte e alteração sanitária) com data/hora confiável, ID do operador e IP.
-* **Sanitização de logs (no over-logging):** proibido registrar senhas, tokens de autorização e dados pessoais excessivos. Formato estruturado (JSON) recomendado para consumo pela stack de observabilidade (LGTM/Grafana, planejada na Unidade 2).
+* **Sanitização de logs (no over-logging):** proibido registrar senhas, tokens de autorização e dados pessoais excessivos. Formato estruturado (JSON) recomendado para consumo pela observabilidade no Grafana Cloud (ADR 0017), que já troca IPs e e-mails por `<ip>` e `<email>` antes de enviar.
 
 ### 2.7 Segurança em DevSecOps e Contêineres
 **Riscos alvo:** vulnerabilidades na cadeia de suprimentos, imagens Docker vulneráveis, quebra de build e contaminação de dependências.

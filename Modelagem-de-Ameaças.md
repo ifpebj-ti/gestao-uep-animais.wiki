@@ -1,8 +1,8 @@
 # Modelagem de Ameaças
 
 **Projeto:** Gestão da UEP – Agropecuária (Animais)
-**Módulos Abrangidos:** Bovinocultura, Suinocultura, Capricultura, Avicultura e
-Cunicultura
+**Módulos Abrangidos:** Bovinocultura, Suinocultura, Avicultura e Cunicultura (as UEPs
+cadastradas hoje; o banco também aceita Caprinocultura, Ovinocultura e Laticínios)
 **Instituição:** IFPE Campus Belo Jardim — Projeto Integrador (7º Período)
 **Metodologias:** STRIDE (segurança de ativos, infraestrutura e processos de negócio)
 e LINDDUN (privacidade de dados pessoais e conformidade com a LGPD), com
