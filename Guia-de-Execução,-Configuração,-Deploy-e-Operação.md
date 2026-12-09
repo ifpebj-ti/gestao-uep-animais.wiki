@@ -373,12 +373,25 @@ Métricas da VM e dos contêineres, logs de todos os serviços e traces da API, 
 
 ## 15. Pendências conhecidas
 
-1. **CORS fixo no backend.** `backend/src/index.js` permite apenas `http://127.0.0.1:5500` e `http://localhost:8080`. Com um domínio público o navegador vai bloquear as requisições. Sugestão: ler as origens de uma variável de ambiente.
+1. **E-mail desligado em produção (limitação aceita em 08/12/2026).** A VM roda sem SMTP, porque a equipe não tem uma conta de envio institucional. Sem ele:
+   - "Esqueci minha senha" responde 503, e a tela orienta a pedir a redefinição ao professor ou à Diretoria. A redefinição é feita na VM, na pasta do projeto, com `docker compose exec -it backend node src/db/redefinir-senha.js <email>`;
+   - não saem o aviso ao titular quando a senha dele é trocada nem os avisos às outras contas da Diretoria em ações de alto impacto.
 
-   ```js
-   const origins = (process.env.CORS_ORIGINS || "http://localhost:8080").split(",");
-   app.use(cors({ origin: origins, credentials: true }));
+   As regras de segurança continuam valendo sem o e-mail: reautenticação, encerramento das sessões, exclusão lógica com confirmação e trilha de auditoria.
+
+   **Para ligar depois:** o remetente pode ser qualquer conta, não precisa ser `@ifpe.edu.br` (só as contas de usuário do SISGEP precisam). As opções são uma conta Gmail só do sistema, com "senha de app", ou um serviço de envio (Resend, Brevo) com o domínio `uepanimais.me`, que pede registros SPF e DKIM na Cloudflare. A porta 25 é bloqueada na Oracle: use 465 ou 587. No `.env` da VM:
+
+   ```
+   APP_URL=https://uepanimais.me
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=465
+   SMTP_SECURE=true
+   SMTP_USER=<conta de envio>
+   SMTP_PASS=<senha de app ou chave do serviço>
+   MAIL_FROM=SISGEP <conta de envio>
    ```
 
-2. **Compose sem healthcheck do banco.** Explica o `ECONNREFUSED` ocasional na primeira subida. Solução: `healthcheck` no `db` (`pg_isready`) e `depends_on: condition: service_healthy` no `backend`.
-3. **Animais de exemplo (`004_seed_animais.sql`)** são uma migração comum, então entram em qualquer ambiente, inclusive num real.
+   Depois, `docker compose up -d backend`. O teste é o "Esqueci minha senha" com uma conta real: a API passa a responder 202 e o e-mail chega.
+2. **Animais de exemplo (`004_seed_animais.sql`)** são uma migração comum, então entram em qualquer ambiente, inclusive num real.
+
+As antigas pendências de CORS fixo no backend e de compose sem healthcheck do banco foram resolvidas: as origens vêm de `CORS_ORIGINS` (#254), e o `backend` espera o `db` ficar saudável (`depends_on: condition: service_healthy`).

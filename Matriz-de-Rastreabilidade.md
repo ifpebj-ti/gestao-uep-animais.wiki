@@ -141,7 +141,7 @@ Entregas de **01/10/2026 em diante** (Sprints 10 a 18, Marco 2, com entrega fina
  
 | Issue | Requisito | PR | Testes | Pipeline | Demo | Status | Observação |
 |---|---|---|---|---|---|---|---|
-| #25 | Recuperação de senha | #156, #219, #191 | `recuperacaoSenha.int` (6), `redefinirSenha` (1), `redefinirSenha.int` (2), `email` (5) | `test`, `migrate` | Fig. 21 | ⚠️ | Endpoints `/api/auth/esqueci-senha` e `/api/auth/redefinir-senha` e tela "Esqueci minha senha". **Depende de SMTP configurado na VM**: sem ele a API responde 503 |
+| #25 | Recuperação de senha | #156, #219, #191 | `recuperacaoSenha.int` (6), `redefinirSenha` (1), `redefinirSenha.int` (2), `email` (5) | `test`, `migrate` | Fig. 21 | ⚠️ | Endpoints `/api/auth/esqueci-senha` e `/api/auth/redefinir-senha` e tela "Esqueci minha senha". **Limitação aceita em 08/12/2026:** a produção roda sem SMTP, porque a equipe não tem uma conta de envio institucional; a API responde 503 e a tela orienta a pedir a redefinição ao professor ou à Diretoria, que a fazem no servidor (`redefinir-senha.js`) |
 | #26 | Troca de senha pelo usuário logado | #217, #226 | `propriaSenha.int` (5), `senha` (3) | `test`, `migrate` | Fig. 22 | ✅ | `PATCH /api/users/me/senha`; política de senha forte |
  
 ### Épico: Estoque
@@ -354,7 +354,7 @@ Capturas feitas com HTTPS ativo (cadeado do navegador), com os perfis **Diretori
 | Fig. 18 | Detalhe do animal | #34 |
 | Fig. 19 | Edição do animal (status reprodutivo) | #35 |
 | Fig. 20 | Remoção de animal com confirmação | #36 |
-| Fig. 21 | Esqueci minha senha (e-mail enviado) | #25 |
+| Fig. 21 | Esqueci minha senha, com o aviso de envio indisponível | #25 |
 | Fig. 22 | Troca da própria senha em "Meu perfil" | #26, #86 |
 | Fig. 23 | Estoque com insumos, nível, consumo estimado e alerta crítico | #39, #40, #41 |
 
@@ -409,7 +409,7 @@ Situação em 08/12/2026.
 - **Processo (#184):** falta a Sprint 17 como campo `Iteration` no GitHub Projects, a automação que move o card para `Done` e a issue de retrospectiva.
 - **Depois da entrega:** #304 (segundo fator no login da Diretoria) e #307 (HSTS preload, que só deve ser pedido com o domínio estável).
 - **Tela de login:** mantém o link "Cadastre-se", embora o autocadastro público esteja desligado no backend (#220).
-- **Recuperação de senha (#25):** depende de SMTP configurado na VM.
+- **E-mail desligado em produção (limitação aceita em 08/12/2026):** a VM roda sem SMTP porque a equipe não tem uma conta de envio institucional. As regras de segurança não dependem do e-mail: trocar a senha de outra pessoa exige a senha de quem age e encerra as sessões da conta, excluir uma UEP exige o nome exato e um motivo e é reversível, e tudo fica na trilha de auditoria. O que não sai são as mensagens: o link de recuperação de senha (#25, a API responde 503 e a tela orienta a pedir a redefinição, feita no servidor com `redefinir-senha.js`), o aviso ao titular quando a senha dele é trocada e os avisos às outras contas da Diretoria. Para ligar, basta preencher `SMTP_*` e `MAIL_FROM` no `.env` da VM (Guia de Execução, seção 15); o remetente não precisa ser `@ifpe.edu.br`.
 - **Painel do frontend:** o KPI "Notas fiscais recentes" (valor 3) continua escrito no `index.html`, e não vem da API.
 - **Demonstração:** faltam anexar as capturas das Fig. 14 a 23 (seção 11).
 
