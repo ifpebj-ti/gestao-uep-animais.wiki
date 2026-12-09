@@ -26,6 +26,14 @@ A senha precisa ter de 8 a 72 caracteres, com letras e números, e não pode ser
  
 > **Importante:** quem ainda não foi vinculado a uma UEP vê a mensagem de acesso negado nas telas do setor. Peça ao seu professor (equipe) ou à Diretoria (professores) para liberar a UEP.
  
+### Meu perfil: trocar a senha ou apagar a conta
+
+1. Abra o menu com o seu nome e clique em **Meu perfil**.
+2. **Trocar senha:** informe a senha atual, a nova senha duas vezes e clique em **Salvar nova senha**. As suas sessões abertas em outros aparelhos são encerradas; a atual continua.
+3. **Apagar minha conta:** confirme com a sua senha. A conta não pode ser recuperada, e o sistema volta para a tela de login. O que você registrou continua no sistema. A última conta ativa da Diretoria não pode ser apagada.
+
+Quem entra só pelo Google não tem senha no sistema: o aviso orienta a usar **Esqueci minha senha**.
+
 ### O que cada perfil faz
  
 | Perfil | Quem é | Telas disponíveis | O que pode fazer |
