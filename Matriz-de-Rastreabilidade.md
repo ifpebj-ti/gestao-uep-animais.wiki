@@ -292,7 +292,7 @@ O estado das issues e a coluna **Status** refletem o GitHub e o código da `main
 | #216 | Sessão revogável (`sessao_versao`), logout no servidor e JWT só em HS256, ADR 0006 | `sessao.int` |
 | #217, #218 | Troca da própria senha; reautenticação ao trocar a de terceiros | `propriaSenha.int`, `senhaTerceiro.int` |
 | #219 | Recuperação de senha por e-mail | `recuperacaoSenha.int` (6) |
-| #220, #221 | Autocadastro desligado; contas sem vínculo e autoexclusão, ADR 0009 | `contas.int` |
+| #220, #221 | Autocadastro desligado; contas sem vínculo e desativação da própria conta, ADRs 0009 e 0021 | `contas.int` |
 | #222, #223 | Exclusão lógica de UEP; escopo e validação, ADR 0008 | `uepExclusao.int`, `uepsEscopo.int` |
 | #224, #231 | Autoria de atividades; responsável da UEP com vínculo | `atividadesAutoria.int` |
 | #225, #226 | Teto nas listagens e limite de exportações; política de senha e textos | `limiteExportacao.int`, `senha` |

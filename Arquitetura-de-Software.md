@@ -142,5 +142,6 @@ Mais detalhes no [Guia de Execução, Configuração, Deploy e Operação](Guia-
 | 0018 | Portainer para gerenciar os contêineres |
 | 0019 | Escopo do serviço de dados: só saúde, com cobertura que diz o que mede |
 | 0020 | Auditoria na mesma transação das ações críticas e migração que recusa senha padrão |
+| 0021 | Contas são desativadas, nunca apagadas |
 
 Os textos completos estão em [`docs/adr`](https://github.com/ifpebj-ti/gestao-uep-animais/tree/main/docs/adr).

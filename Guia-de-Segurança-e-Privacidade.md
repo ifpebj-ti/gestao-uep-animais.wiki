@@ -60,11 +60,11 @@ Tratamento para execução das atividades de ensino e gestão da instituição p
 |---|---|
 | Confirmação e acesso aos dados | Manual, pela Diretoria (contas de Professor) ou pelo Professor (sua equipe) |
 | Correção | Edição do cadastro pelo gestor da conta (`PATCH /api/users/:id`) |
-| Eliminação ou desativação | Gestor desativa (`ativo = false`) ou remove a conta (`DELETE /api/users/:id`); o titular apaga a própria conta em **Meu perfil**, confirmando a senha (`DELETE /api/users/me`, ADR 0009) |
+| Eliminação ou desativação | Contas são desativadas, nunca apagadas (ADR 0021). O gestor desativa e reativa (`PATCH /api/users/:id { ativo }`), e o titular desativa a própria conta em **Meu perfil**, confirmando a senha (`PATCH /api/users/me/desativar`). A desativação derruba as sessões e mantém a autoria dos registros. Pedido de eliminação dos dados pessoais vai à Diretoria, que decide caso a caso |
 | Informação sobre compartilhamento | Seção 3.4 deste guia |
 | Portabilidade | Sob solicitação, por exportação manual |
 
-**Autoatendimento:** em **Meu perfil** o titular vê os próprios dados, troca a própria senha (`PATCH /api/users/me/senha`, exige a senha atual) e apaga a própria conta (`DELETE /api/users/me`, confirmando a senha). Exportar os próprios dados ainda passa pelo gestor.
+**Autoatendimento:** em **Meu perfil** o titular vê os próprios dados, troca a própria senha (`PATCH /api/users/me/senha`, exige a senha atual) e desativa a própria conta (`PATCH /api/users/me/desativar`, confirmando a senha). Exportar os próprios dados ainda passa pelo gestor.
 
 ### 3.4 Compartilhamento com terceiros
 

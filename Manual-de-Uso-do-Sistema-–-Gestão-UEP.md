@@ -26,11 +26,11 @@ A senha precisa ter de 8 a 72 caracteres, com letras e números, e não pode ser
  
 > **Importante:** quem ainda não foi vinculado a uma UEP vê a mensagem de acesso negado nas telas do setor. Peça ao seu professor (equipe) ou à Diretoria (professores) para liberar a UEP.
  
-### Meu perfil: trocar a senha ou apagar a conta
+### Meu perfil: trocar a senha ou desativar a conta
 
 1. Abra o menu com o seu nome e clique em **Meu perfil**.
 2. **Trocar senha:** informe a senha atual, a nova senha duas vezes e clique em **Salvar nova senha**. As suas sessões abertas em outros aparelhos são encerradas; a atual continua.
-3. **Apagar minha conta:** confirme com a sua senha. A conta não pode ser recuperada, e o sistema volta para a tela de login. O que você registrou continua no sistema. A última conta ativa da Diretoria não pode ser apagada.
+3. **Desativar minha conta:** confirme com a sua senha. O sistema volta para a tela de login e você não consegue mais entrar. A conta não é apagada: ela e o que você registrou continuam no sistema, com o seu nome. Para voltar a usar, peça ao seu professor (equipe) ou à Diretoria (professores) para reativá-la. A última conta ativa da Diretoria não pode ser desativada.
 
 Quem entra só pelo Google não tem senha no sistema: o aviso orienta a usar **Esqueci minha senha**.
 
@@ -68,9 +68,9 @@ Dados de uma UEP não aparecem em outra: o censo, a busca de animais, o estoque 
  
 ### Para gestores: liberar acessos
  
-**Diretoria – aba Controle de Acesso.** Em *Professores com acesso* você vê nome, e-mail, UEPs e status de cada professor. Para criar um acesso, preencha nome, e-mail institucional, UEPs (opcional, pode ser feito depois) e uma senha temporária, e clique em **Conceder acesso**. Contas criadas via Google aparecem como **Pendentes** e só passam a funcionar depois de aprovadas aqui. Também é possível adicionar ou remover UEPs de um professor e remover o acesso.
+**Diretoria – aba Controle de Acesso.** Em *Professores com acesso* você vê nome, e-mail, UEPs e status de cada professor. Para criar um acesso, preencha nome, e-mail institucional, UEPs (opcional, pode ser feito depois) e uma senha temporária, e clique em **Conceder acesso**. Contas criadas via Google aparecem como **Inativas** e só passam a funcionar depois que você clica em **ativar**. Também é possível adicionar ou remover UEPs de um professor e **desativar** o acesso: a pessoa sai do sistema na hora, mas a conta não é apagada. Ela continua na lista como **Inativo**, com o histórico, e pode voltar pelo mesmo link **ativar**.
  
-**Professor – aba Minha Equipe.** Lista os alunos, técnicos e estagiários vinculados a você. Em *Adicionar integrante*, informe os dados, escolha o perfil e a UEP (entre as suas) e salve. Você pode alterar o perfil de um integrante ou removê-lo.
+**Professor – aba Minha Equipe.** Lista os alunos, técnicos e estagiários vinculados a você. Em *Adicionar integrante*, informe os dados, escolha o perfil e a UEP (entre as suas) e salve. Você pode alterar o perfil de um integrante, editar os dados dele ou **desativá-lo**. A conta desativada não é apagada: continua na lista como **Inativo** e volta a funcionar pelo link **ativar**.
  
 ## 4. Gestão do Rebanho
  
