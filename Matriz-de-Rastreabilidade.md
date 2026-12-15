@@ -28,7 +28,7 @@ Esta matriz liga cada item do Backlog à cadeia **Issue → PR → Testes → Pi
 | | `sast` | **Semgrep** bloqueante (achados ERROR) no backend, no serviço de dados e no frontend (`frontend/src`) |
 | | `build` | Sintaxe de todos os módulos do backend e compilação do serviço de dados |
 | | `test` | Testes unitários do backend e `pytest` do serviço de dados (cobertura mínima de 90%) |
-| | `test-frontend` | **Playwright** com a API simulada; cobertura mínima de 70% de linhas do `script.js`; publica o artefato `cobertura-frontend` |
+| | `test-frontend` | **Playwright** com a API simulada; cobertura mínima de 90% de statements do `script.js`; publica o artefato `cobertura-frontend` |
 | | `migrate` | Migrações contra Postgres (duas vezes, para checar idempotência), **smoke test** da API (`backend/scripts/smoke.js`) e **testes de integração com cobertura mínima de 90%** (c8); publica o artefato `cobertura-backend` |
 | | `docker` | Em PR: build multiplataforma (amd64 e arm64), **Trivy** (bloqueia CRITICAL e HIGH com correção) |
 | | `badges-cobertura` | Na `main`: gera os badges de cobertura de linhas e de branches |
@@ -43,16 +43,16 @@ Esta matriz liga cada item do Backlog à cadeia **Issue → PR → Testes → Pi
  
 Legenda de status: ✅ entregue e coberto · ⚠️ entregue com ressalva (ver coluna Observação) · ⏳ pendente ou em revisão · ❌ sem implementação encontrada.
  
-**Resumo dos testes na `main`:** backend com 137 casos unitários e 100 de integração (c8: 90% de linhas, statements e funções, 85% de branches); frontend com 62 casos Playwright (gate de 70%); serviço de dados com `pytest` (gate de 90%).
+**Resumo dos testes na `main`:** backend com 137 casos unitários e 100 de integração (c8: 90% de linhas, statements e funções, 85% de branches); frontend com 89 casos Playwright (gate de 90% de statements); serviço de dados com `pytest` (gate de 90%).
 
 ### Cobertura por componente
 
-Medida em 08/12/2026. Os relatórios completos ficam como artefatos de cada execução do [CI na `main`](https://github.com/ifpebj-ti/gestao-uep-animais/actions/workflows/ci.yml?query=branch%3Amain); os badges do README mostram a cobertura atual do backend.
+Backend medido em 08/12/2026 e frontend em 15/12/2026. Os relatórios completos ficam como artefatos de cada execução do [CI na `main`](https://github.com/ifpebj-ti/gestao-uep-animais/actions/workflows/ci.yml?query=branch%3Amain); os badges do README mostram a cobertura atual do backend.
 
 | Componente | Ferramenta | Gate no CI | Linhas | Branches | Funções | Relatório |
 |---|---|---|---|---|---|---|
 | Backend (API) | c8, testes unitários e de integração | 90% (branches 85%) | 97,5% | 93,4% | 98,8% | artefato `cobertura-backend` (job `migrate`) e [badges do README](https://github.com/ifpebj-ti/gestao-uep-animais#readme) |
-| Frontend (`js/script.js`) | Playwright + cobertura V8 (monocart) | 70% de linhas | 78,3% | 56,6% | 70,5% | artefato `cobertura-frontend` (job `test-frontend`, abrir `coverage/index.html`) |
+| Frontend (`js/script.js`) | Playwright + cobertura V8 (monocart) | 90% de statements (92,6%) | 97,2% | 74,5% | 92,6% | artefato `cobertura-frontend` (job `test-frontend`, abrir `coverage/index.html`) |
 | Serviço de dados (só `/health`, ADR 0019) | pytest-cov | 90% | 100% | — | — | log do job `test` (`--cov-report=term-missing`) |
 
 Os fluxos críticos do frontend cobertos por teste: login e sessão, setores e navegação, rebanho (cadastrar, editar e excluir animal), estoque (cadastrar, editar e movimentar insumo), calendário, Minha Equipe, recuperação de senha, envio de documentos, controle de acesso, relatórios, segurança (CSP, cookie HttpOnly, botão do Google) e acessibilidade.
@@ -188,7 +188,7 @@ Entregas de **01/10/2026 em diante** (Sprints 10 a 18, Marco 2, com entrega fina
 | #259 | SAST com Semgrep bloqueante no CI | #133 | Job `sast` | `sast` | — | ✅ | Semgrep em versão fixa; bloqueia o merge em achados ERROR. Issue criada em retrospecto em 02/12 |
 | #260 | Cache do buildx e origem da base do Trivy | #162 | Job `docker` | `docker` | — | ✅ | `cache-to` só no push e base do Trivy vinda do GHCR, autenticada. Issue criada em retrospecto em 02/12 |
 | #245 | Maintainability e Reliability acima de Good no GitHub Code Quality | #316 | n/a | `CodeQL - Code Quality` | Fig. 13 | ✅ | As duas notas em **Excellent**, com 0 achados, em 07/12/2026, depois de corrigir os dois últimos apontamentos do CodeQL (condicional inútil em `script.js` e função sem uso em `fluxos.spec.js`, #315) |
-| #246 | Cobertura mínima de 70% nos componentes e fluxos críticos | #204, #211 | backend 90%, dados 90%, frontend 70% | `test`, `migrate`, `test-frontend` | — | ✅ | Gates elevados em 08/12: frontend de 55% para 70% (78,3% medido, com testes de animal, movimentação, documentos, acessos e relatórios) e serviço de dados de 70% para 90% (100%). Cobertura por componente na seção 1 |
+| #246 | Cobertura mínima de 70% nos componentes e fluxos críticos | #204, #211 | backend 90%, dados 90%, frontend 70% | `test`, `migrate`, `test-frontend` | — | ✅ | Gates elevados em 08/12: frontend de 55% para 70% (78,3% medido, com testes de animal, movimentação, documentos, acessos e relatórios) e serviço de dados de 70% para 90% (100%). Em 15/12, o frontend subiu para 90% de statements (92,6% medido, 97,2% de linhas), com testes de documentos, união de PDFs, Controle de Acesso, equipe, rebanho, painel e login com Google, e a correção da coleta que perdia o que rodava antes de um F5. Cobertura por componente na seção 1 |
 | #248 | Plataforma de gerenciamento de contêineres | #321, #322 | n/a | n/a | Portainer na VM | ✅ | Portainer CE para gerenciar os contêineres da VM (#321); o passo das estatísticas saiu da documentação (#322) |
 | #249 | Preparar o ambiente de produção para a demonstração | #328 | `scripts/testar-restauracao.sh`, k6 e smoke contra produção | `docker` | Guia de Execução, 12.4 | ✅ | Backup diário restaurado num banco descartável, com a contagem das 11 tabelas conferida em 08/12; `JWT_SECRET` rotacionado em 05/12 (#182); release `v0.5.0` publicada em 05/12 |
  
@@ -259,7 +259,7 @@ O estado das issues e a coluna **Status** refletem o GitHub e o código da `main
 | #170 | Preparar para CSP restrita e SRI | #287, #292 | `seguranca.spec` (CSP e iframe do Google) | ✅ CSP aplicada sem `unsafe-inline` nos estilos, com fontes do próprio site e o botão do Google isolado num iframe com CSP própria |
 | #171 | Tela de cadastro avisa que a conta aguarda aprovação | #220 | `contas.int` (4) | ✅ Fechada em 05/12: o autocadastro foi desligado no backend (#220); o link "Cadastre-se" continua na tela de login (seção 10) |
 | #172 | Chamar o logout do servidor ao clicar em Sair | #286 | `seguranca.spec` (cookie HttpOnly) | ✅ Sessão em cookie HttpOnly e o Sair chama `POST /api/auth/logout` |
-| #173 🔓 | Testes automatizados do front-end | #204, #246 | `login.spec` (5), `calendario.spec` (14), `fluxos.spec` (18), `seguranca.spec` (15), `acessibilidade.spec` (2), `telas.spec` (7) | ⚠️ Playwright no CI com gate de 70% e teste que reprova HTML sem escape; falta o critério dos testes unitários com Vitest |
+| #173 🔓 | Testes automatizados do front-end | #204, #246 | `login.spec` (5), `calendario.spec` (14), `fluxos.spec` (18), `seguranca.spec` (19), `acessibilidade.spec` (2), `telas.spec` (13), `documentos.spec` (4), `gestao.spec` (13) | ⚠️ Playwright no CI com gate de 90% de statements e teste que reprova HTML sem escape; falta o critério dos testes unitários com Vitest |
 | #174 | Remover comentários HTML com nomes de perfis | #291 | `seguranca.spec` (comentários do HTML) | ✅ Nenhum comentário do HTML publicado descreve perfis ou rotas da API |
  
 ### DevOps

@@ -149,7 +149,7 @@ Se um incidente puder acarretar risco ou dano relevante aos titulares, o control
 - Pipeline: `lint → SAST (Semgrep) → build → testes → migrações → imagem + Trivy → publicação`. A publicação só acontece em push, nunca em pull request.
 - **CodeQL** (configuração padrão do GitHub), **SCA** (`npm audit`, `pip-audit`, dependency-review), **Gitleaks** e **ZAP** rodam em cada PR.
 - GitHub Actions fixadas por SHA de commit, e `GITHUB_TOKEN` só com leitura por padrão em todos os workflows.
-- **Cobertura mínima:** 90% no backend (85% de branches), 90% no serviço de dados e 70% no frontend.
+- **Cobertura mínima:** 90% no backend (85% de branches), 90% no serviço de dados e 90% de statements no frontend.
 - Branch `main` protegida: alterações entram por **Pull Request**, com checklist de segurança e documentação no template.
 - As migrações rodam contra um PostgreSQL real no CI e são verificadas quanto à idempotência.
 

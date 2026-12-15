@@ -16,7 +16,7 @@ Esta página descreve como o SISGEP é testado: o que cada camada cobre, quais f
 | Unitário | Backend (Node.js) | `node --test` | cerca de 166 testes em 32 arquivos | Validadores, políticas de permissão (RBAC), JWT e renovação da sessão, cookie de sessão, limite de tentativas, política de senha, algoritmo de compras, alertas de estoque, PDF sem conteúdo ativo, geração de documentos, tratamento de erros |
 | Integração | Backend + PostgreSQL | `node --test` com banco real | cerca de 129 testes em 35 suítes | Rotas HTTP de ponta a ponta: autenticação, sessão revogável, UEPs (com exclusão lógica) e animais, estoque e compras, relatórios e documentos, atividades, recuperação e troca de senha, auditoria (inclusive a transacional), comandos de operação da VM (`conta-diretoria.js`, `redefinir-senha.js`) |
 | Unitário | Serviço de dados (Python) | `pytest` + `pytest-cov` | 3 testes | `GET /health` e a subida do serviço (o escopo é só saúde, ADR 0019) |
-| Interface (E2E) | Frontend | Playwright + Chromium | cerca de 63 testes em 6 arquivos | Login, sessão, calendário, animais, insumos, documentos, equipe, acessos, relatórios, recuperação de senha, rotas por endereço, layout no celular, e defesas do navegador (CSP, escape de HTML, cookie HttpOnly, botão do Google isolado) |
+| Interface (E2E) | Frontend | Playwright + Chromium | cerca de 89 testes em 8 arquivos | Login, sessão, calendário, animais, insumos, documentos, equipe, acessos, relatórios, recuperação de senha, rotas por endereço, layout no celular, e defesas do navegador (CSP, escape de HTML, cookie HttpOnly, botão do Google isolado) |
 | Acessibilidade | Frontend | axe-core (dentro do Playwright) | incluído nos 63 | Regras WCAG 2.1 A/AA nas telas principais |
 | Carga | API em produção | k6 | fumaça + 3 cenários (100, 1.000 e 10.000 requisições) | Latência p95 abaixo de 800 ms e menos de 1% de falhas |
 
@@ -26,7 +26,7 @@ Esta página descreve como o SISGEP é testado: o que cada camada cobre, quais f
 |---|---|---|---|
 | Backend | 90% de linhas, instruções e funções; 85% de branches | cerca de 98,5% de linhas e 94% de branches na última medição | `backend/.c8rc.json`, job `migrate` |
 | Serviço de dados | 90% | 100% (mede a saúde e a subida, não regra de negócio; ADR 0019) | `--cov-fail-under=90`, job `test` |
-| Frontend (`js/script.js`) | 70% de linhas | cerca de 78% | `COBERTURA_MINIMA` em `tests/apoio/global-teardown.js`, job `test-frontend` |
+| Frontend (`js/script.js`) | 90% de statements | cerca de 92,6% de statements e 97% de linhas (15/12/2026) | `COBERTURA_MINIMA` em `tests/apoio/global-teardown.js`, job `test-frontend` |
 
 Os relatórios ficam como artefatos de cada execução da esteira (`cobertura-backend` e `cobertura-frontend`). O backend também publica badges de cobertura no README.
 
@@ -51,6 +51,8 @@ Os testes ficam em `frontend/tests/` e usam Playwright com Chromium. A API é **
 | `acessibilidade.spec.js` | auditoria axe-core de calendário, janela de atividade, login, esqueci minha senha e confirmação de exclusão |
 | `fluxos.spec.js` | recarregar sem perder a sessão, botão Voltar, token vencido, Meu perfil, Configurações, confirmação de exclusão, editar e excluir animal e insumo, equipe, esqueci minha senha, layout em 375 px |
 | `telas.spec.js` | cadastrar animal, movimentar estoque, enviar documento (só PDF), novo integrante, acesso de Professor, baixar relatório, rotas com nome de método herdado (`#/constructor`) |
+| `documentos.spec.js` | abrir e remover documento, erro ao abrir e ao carregar a lista, união de PDFs (fila com documentos e relatórios, reordenar, PDF do computador, erro e download) |
+| `gestao.spec.js` | Controle de Acesso (aprovar, chips de UEP, remover), perfil na Minha Equipe, filtros e paginação do rebanho, Tab preso nas janelas, alertas do painel, reconexão no F5, conta sem UEP, limites do envio de documento, período pronto de relatório |
 | `seguranca.spec.js` | escape de HTML na saída (XSS armazenado), CSP sem `unsafe-inline`, `data-click` só com ações da lista, token fora do `localStorage`, botão do Google no iframe, fontes do próprio site, HTML publicado sem comentários internos |
 
 Os testes de celular usam o mesmo código com a janela em 375 px e conferem, por exemplo, que a página não passa da largura da tela e que os botões têm tamanho de toque suficiente.
@@ -133,4 +135,4 @@ Detalhes de como escrever um teste novo de interface estão em `frontend/tests/R
 - Os testes de interface usam dados simulados, então não provam que o backend real responde do jeito esperado. Essa garantia vem dos testes de integração do backend. Um teste de ponta a ponta com o sistema inteiro no `docker compose` é o próximo passo natural.
 - O serviço de dados só tem a rota de saúde, e os 3 testes cobrem isso. Rota nova só entra com testes de sucesso, de erro de entrada e de banco indisponível (ADR 0019).
 - O teste de carga não roda na esteira. Rodá-lo em horário agendado contra um ambiente de homologação evitaria sobrecarregar a VM de produção.
-- A meta do frontend (70%) está abaixo da do backend (90%), porque as telas raras de erro custam caro de simular. Subir conforme novos fluxos ganharem teste.
+- A meta do frontend é a mesma do backend (90%) desde 15/12/2026, conferida em statements: o "lines" do monocart conta também linhas como `}` e `} else {` e fica abaixo do "Lines" do resumo. A coleta de cobertura é somada antes de cada `page.reload()` e `page.goto()`; antes disso, o que rodava antes de um F5 ficava de fora da conta. Os branches (cerca de 74%) são o ponto mais fraco: muitos são caminhos de erro de rede.
