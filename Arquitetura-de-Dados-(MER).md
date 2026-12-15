@@ -1,6 +1,6 @@
 # Arquitetura e Modelagem de Dados Relacional (MER)
 
-Esta modelagem reflete o schema atual do banco: as migrations 001 a 021 em `backend/src/db/migrations` (não existe a 008). São 10 tabelas: contas e acesso, setores, rebanho, estoque, documentos, calendário, recuperação de senha e trilha de auditoria.
+Esta modelagem reflete o schema atual do banco: as migrations 001 a 022 em `backend/src/db/migrations` (não existe a 008). São 10 tabelas: contas e acesso, setores, rebanho, estoque, documentos, calendário, recuperação de senha e trilha de auditoria.
 
 ## Decisões Arquiteturais
 
@@ -11,7 +11,7 @@ Esta modelagem reflete o schema atual do banco: as migrations 001 a 021 em `back
 * **Sessão revogável (ADR 0006):** `users.sessao_versao` vai dentro do token. Trocar a senha, sair ou ser desativado sobe a versão, e os tokens antigos deixam de valer. `senha_de_terceiro` marca a senha definida por outra pessoa (Diretoria, professor ou comando da VM).
 * **Exclusão lógica de UEP (ADR 0008):** excluir uma UEP preenche `excluida_em`, `excluida_por` e `motivo_exclusao`, sem apagar a linha nem os dados ligados a ela, e a UEP pode ser restaurada. O nome só é único entre as UEPs ativas (`uq_ueps_nome_ativa`). As chaves com `ON DELETE CASCADE` continuam no schema, mas a API não executa mais `DELETE` em `ueps`.
 * **Identificação padrão de mercado:** o campo `brinco` (não `numero_brinco`) identifica o animal em campo, único dentro de cada UEP (duas UEPs podem ter um brinco "001" cada, sem conflito). `sisbov` é único no sistema inteiro. `pai_id` e `mae_id` guardam a genealogia dentro da própria tabela.
-* **Estoque por insumo:** `insumos` guarda o saldo de cada item da UEP (ração, medicamento etc.), e `estoque_movimentacoes` registra cada entrada e saída. A sugestão de compra é calculada a partir do saldo, do estoque mínimo e do consumo médio (módulo `compras`), sem tabela própria.
+* **Estoque por insumo:** `insumos` guarda o saldo de cada item da UEP (ração, medicamento etc.), e `estoque_movimentacoes` registra cada entrada e saída. Excluir um insumo também é lógico (migration 022): preenche `excluido_em` e `excluido_por`, e as movimentações dele continuam nos relatórios. O nome só é único entre os insumos não excluídos da UEP (`uq_insumos_uep_nome_ativo`). A sugestão de compra é calculada a partir do saldo, do estoque mínimo e do consumo médio (módulo `compras`), sem tabela própria.
 * **Documentos no banco:** os PDFs enviados ficam em `documentos.conteudo` (`BYTEA`, até 10 MB por arquivo), conferidos antes de gravar (ADR 0015).
 * **Trilha de auditoria somente inserção (ADRs 0007 e 0020):** `auditoria` não tem chave estrangeira, para o registro sobreviver à remoção de quem agiu, e um trigger recusa `UPDATE` e `DELETE`. Nas ações críticas, o registro entra na mesma transação da ação.
 * **Recuperação de senha:** `senha_recuperacao` guarda só o hash SHA-256 do token do link, com validade e uso único.
@@ -89,7 +89,7 @@ Table animais {
 Table insumos {
   id                   int [pk, increment]
   uep_id               int [ref: > ueps.id]
-  nome                 varchar [note: 'unico dentro da UEP (uq_insumos_uep_nome)']
+  nome                 varchar [note: 'unico entre os insumos nao excluidos da UEP (uq_insumos_uep_nome_ativo)']
   unidade              varchar
   saldo_atual          numeric(14,3) [default: 0, note: '>= 0']
   estoque_minimo       numeric(14,3) [default: 0]
@@ -97,6 +97,8 @@ Table insumos {
   created_by           int [ref: > users.id]
   created_at           timestamptz
   updated_at           timestamptz
+  excluido_em          timestamptz [note: 'exclusao logica (migration 022); NULL = ativo']
+  excluido_por         int
 }
 
 Table estoque_movimentacoes {
