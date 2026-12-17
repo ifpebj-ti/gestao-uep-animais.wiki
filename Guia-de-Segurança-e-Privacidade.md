@@ -93,7 +93,7 @@ Se um incidente puder acarretar risco ou dano relevante aos titulares, o control
 - **JWT** HS256 assinado com `JWT_SECRET`, em cookie `HttpOnly`, `Secure`, `SameSite=Strict` e prefixo `__Host-` (ADR 0010): o JavaScript da página não lê o token.
 - **Sessão curta renovada pelo uso:** o token vale 2 h (`JWT_EXPIRES_IN`) e é renovado enquanto a pessoa usa o sistema, até 12 h desde o login (`SESSAO_MAXIMA_HORAS`, ADR 0012).
 - **Sessão revogável (ADR 0006):** sair, trocar a senha ou ter a conta desativada derruba os tokens antigos (`users.sessao_versao`).
-- **Limite de tentativas:** 5 falhas por conta ou 20 por IP em 15 minutos bloqueiam por 15 minutos, dobrando a cada novo bloqueio (429 com `Retry-After`). O login responde com o mesmo tempo e a mesma mensagem para conta inexistente e senha errada.
+- **Limite de tentativas:** 5 falhas por conta ou 200 por IP em 15 minutos bloqueiam por 15 minutos, dobrando a cada novo bloqueio (429 com `Retry-After`). O login responde com o mesmo tempo e a mesma mensagem para conta inexistente e senha errada.
 - **Política de senha:** de 8 a 72 bytes, com letra e número, fora da lista de senhas conhecidas e diferente do e-mail. Mudar a senha de outra pessoa exige a senha atual de quem muda.
 - **Recuperação de senha** por link de uso único enviado por e-mail (precisa de SMTP configurado; sem ele a rota responde 503).
 - **Senha padrão bloqueada em produção:** a conta semente com senha pública não entra, e a migração para com erro se ainda houver uma (ADR 0020).
@@ -119,7 +119,7 @@ Se um incidente puder acarretar risco ou dano relevante aos titulares, o control
 - Cabeçalho `X-Powered-By` desabilitado, e cabeçalhos de segurança na própria API (`X-Frame-Options`, `X-Content-Type-Options`, HSTS em produção).
 - **CSP estrita** nas páginas, sem `unsafe-inline` e sem CDN; o botão do Google fica isolado num iframe com CSP própria (ADR 0011).
 - Limites de entrada: corpo JSON limitado (413) e upload de **1 arquivo de até 10 MB**, só PDF de verdade e sem conteúdo ativo (ADR 0015), com cota por conta (200 MB) e até 30 envios por hora.
-- Limite global de requisições por IP (600 por minuto) e até 10 relatórios ou uniões de PDF por minuto por conta.
+- Limite global de requisições por IP (3000 por minuto, folgado porque a turma inteira sai pelo mesmo IP do campus) e até 10 relatórios ou uniões de PDF por minuto por conta.
 
 ### 4.4 Segredos e configuração
 - Nenhum segredo no repositório; o `.env` fica **fora do Git** (`.gitignore`) e na VM com `chmod 600`.
@@ -223,7 +223,7 @@ Situação em 09/12/2026 dos riscos levantados na versão 1.0 (11/11/2026):
 | # | Risco | Prioridade | Situação |
 |---|---|---|---|
 | 1 | Contas semente com senhas padrão em produção | Alta | ✅ Tratado: login com a senha padrão é recusado em produção, e a migração para com erro se ainda houver uma (ADR 0020) |
-| 2 | Sem limite de tentativas de login nem bloqueio | Alta | ✅ Tratado: 5 falhas por conta ou 20 por IP em 15 min, com bloqueio crescente (ADR 0006) |
+| 2 | Sem limite de tentativas de login nem bloqueio | Alta | ✅ Tratado: 5 falhas por conta ou 200 por IP em 15 min, com bloqueio crescente (ADR 0006) |
 | 3 | Senha mínima de 6 caracteres e sem MFA | Média | 🟡 Em parte: política de 8 a 72 bytes com letra, número e lista de senhas conhecidas. **MFA continua aberto** |
 | 4 | Token em `localStorage` e sem cabeçalhos de segurança | Média | ✅ Tratado: cookie `HttpOnly` (ADR 0010), CSP estrita (ADR 0011) e cabeçalhos no Caddy e na API |
 | 5 | Sem `helmet` na API | Baixa | ✅ Tratado: cabeçalhos de segurança definidos na própria API (`middlewares/seguranca.js`) |

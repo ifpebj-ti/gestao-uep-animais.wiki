@@ -79,8 +79,8 @@ gestao-uep-animais/
 | `SESSAO_MAXIMA_HORAS` | backend | Teto da sessão desde o login, mesmo com renovação | `12` |
 | `CORS_ORIGINS` | backend | Origens do frontend aceitas pela API, separadas por vírgula (obrigatória em produção) | `http://localhost:8080` |
 | `TRUST_PROXY` | backend | Quantos proxies há na frente da API, para ler o IP real no limite de tentativas | `1` em produção |
-| `LOGIN_MAX_FALHAS_CONTA` / `LOGIN_MAX_FALHAS_IP` | backend | Falhas de login em 15 min que bloqueiam a conta / o IP | `5` / `20` |
-| `LIMITE_GLOBAL_MAXIMO` | backend | Requisições por IP por minuto (só se muda para o teste de carga) | `600` |
+| `LOGIN_MAX_FALHAS_CONTA` / `LOGIN_MAX_FALHAS_IP` | backend | Falhas de login em 15 min que bloqueiam a conta / o IP (o do IP é folgado porque a turma sai pelo mesmo IP do campus) | `5` / `200` |
+| `LIMITE_GLOBAL_MAXIMO` | backend | Requisições por IP por minuto, acima do que a VM atende para a sala inteira caber (só se muda para o teste de carga) | `3000` |
 | `EXPORTACOES_POR_MINUTO`, `UPLOADS_POR_HORA`, `DOCUMENTOS_COTA_MB` | backend | Relatórios por minuto, envios de PDF por hora e cota de documentos por conta | `10`, `30`, `200` |
 | `APP_URL` | backend | Endereço do site, usado no link de recuperação de senha | vazio |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | backend | Envio de e-mail (recuperação de senha e avisos à Diretoria). Sem eles, "Esqueci minha senha" responde 503 | vazio (porta `587`) |

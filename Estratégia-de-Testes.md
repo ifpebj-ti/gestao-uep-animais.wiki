@@ -74,7 +74,7 @@ Os testes de celular usam o mesmo código com a janela em 375 px e conferem, por
 
 `loadtest/k6-carga.js` mede carga baixa, média e alta: 100 requisições com 5 usuários, 1.000 com 20 e 10.000 com 100, só leituras, alternando entre perfil, setores, animais, censo, insumos e alertas. O roteiro, os resultados e a análise completa estão em [`loadtest/README.md`](https://github.com/ifpebj-ti/gestao-uep-animais/blob/main/loadtest/README.md).
 
-Resultado de 07/12/2026, com o limite padrão de 600 requisições por IP por minuto:
+Resultado de 07/12/2026, com o limite padrão da época, de 600 requisições por IP por minuto (desde 17/12/2026 o padrão é 3000):
 
 | Cenário | Vazão | Falhas | p95 |
 |---|---|---|---|
